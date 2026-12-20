@@ -1,0 +1,47 @@
+---
+import Base from '../layouts/Base.astro';
+import Img from '../components/Img.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { doctors } from '../data/site';
+import { url } from '../scripts/utils';
+const schema = doctors.map((d) => ({
+  '@context': 'https://schema.org', '@type': d.name.startsWith('Dr') ? 'Physician' : 'Person', name: d.name,
+  description: `${d.role}. ${d.quals}. ${d.years} years of practice.`, worksFor: { '@id': new URL(url('/'), Astro.site).href + '#clinic' },
+  knowsLanguage: d.languages,
+}));
+---
+<Base title="Our experts" description="Meet Hervana's menopause doctors, nutritionists, counsellors and physiotherapists in Bengaluru. Qualified, registered, and here to listen." schema={schema}>
+  <section class="page-hero">
+    <div class="wrap">
+      <span class="eyebrow">Our experts</span>
+      <h1>Doctors who listen.</h1>
+      <p class="lead">Every Hervana expert is qualified, registered and trained in midlife women's health. First visits are 45 minutes, so there is time for your questions.</p>
+    </div>
+  </section>
+  <section class="section section--blue">
+    <div class="wrap grid grid--3">
+      {doctors.map((d) => (
+        <article class="card doc">
+          <Img src={d.image} alt={`${d.name}, ${d.role}`} ph={`photo of ${d.name}`} shape="portrait" />
+          <h2 class="doc__name">{d.name}</h2>
+          <p class="doc__role">{d.role}</p>
+          <ul class="doc__meta">
+            <li>{d.quals}</li>
+            <li>{d.years} years of practice</li>
+            {d.reg && <li>{d.reg}</li>}
+            <li>Speaks {d.languages}</li>
+          </ul>
+          <a class="btn btn--primary" href={url(`/book?doctor=${encodeURIComponent(d.name)}`)}>Book with {d.name.split(' ')[0] === 'Dr.' ? 'this doctor' : 'this expert'}</a>
+        </article>
+      ))}
+    </div>
+    <p class="wrap hint center" style="margin-top:1.5rem">PLACEHOLDER profiles: real names, photos and KMC/NMC registration numbers needed before launch.</p>
+  </section>
+  <CtaBand title="Not sure who to see first?" text="Message us and we'll help you choose. Most women start with an OB GYN." />
+</Base>
+<style>
+  .doc__name { font-size: 1.4rem; margin: 1.25rem 0 0.2rem; }
+  .doc__role { color: var(--leaf); font-weight: 600; margin-bottom: 0.75rem; }
+  .doc__meta { list-style: none; padding: 0; margin: 0 0 1.25rem; font-size: 0.98rem; color: var(--ink-soft); }
+  .doc__meta li { margin-bottom: 0.25rem; }
+</style>

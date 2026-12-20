@@ -1,0 +1,49 @@
+---
+import Base from '../layouts/Base.astro';
+import Img from '../components/Img.astro';
+import Faq from '../components/Faq.astro';
+import LeadForm from '../components/LeadForm.astro';
+import { site } from '../data/site';
+import { wa, telHref } from '../scripts/utils';
+const visitFaq = [
+  { q: 'Is there parking?', a: 'Yes, limited parking for two-wheelers and cars at the building. PLACEHOLDER: confirm.' },
+  { q: 'Can I come for an online consult instead?', a: 'Yes. Online consults are by video, from anywhere in India or abroad.' },
+  { q: 'Can I change or cancel my booking?', a: 'Yes, free up to 12 hours before your visit. Just message us on WhatsApp.' },
+  { q: 'What should I bring?', a: 'Any recent blood reports, scans and a list of medicines you take.' },
+];
+---
+<Base title="Visit us" description={`Hervana menopause care centre, ${site.address.street}, ${site.address.locality}. Opening hours, directions, phone and WhatsApp.`}>
+  <section class="page-hero">
+    <div class="wrap">
+      <span class="eyebrow">Visit us</span>
+      <h1>Come over. The chai's on.</h1>
+    </div>
+  </section>
+  <section class="section section--blue">
+    <div class="wrap split">
+      <div>
+        <h2>Hervana, Bengaluru</h2>
+        <address class="addr">{site.address.street}<br />{site.address.locality}, {site.address.region} {site.address.postalCode}</address>
+        <h3>Hours</h3>
+        <ul class="plain">{site.hours.map((h) => <li><strong>{h.days}:</strong> {h.time}</li>)}</ul>
+        <div class="btn-row">
+          <a class="btn btn--primary" href={site.address.mapUrl} rel="noopener" target="_blank">Get directions</a>
+          <a class="btn btn--wa" href={wa('Hi Hervana, I have a question about visiting the centre.')} rel="noopener" target="_blank">WhatsApp</a>
+          <a class="btn btn--ghost" href={telHref}>Call {site.phone}</a>
+        </div>
+        <p class="hint" style="margin-top:1rem">PLACEHOLDER address, hours and map link.</p>
+      </div>
+      <Img alt="Map showing Hervana's location in Bengaluru" ph="Google Map embed or photo of the centre entrance" />
+    </div>
+  </section>
+  <section class="section">
+    <div class="wrap split">
+      <div><h2>Before you visit</h2><Faq items={visitFaq} /></div>
+      <div class="card"><h3>Send us a question</h3><LeadForm id="visit-lead" source="Visit page" button="Send" interest="Booking a consult" /></div>
+    </div>
+  </section>
+</Base>
+<style>
+  .addr { font-style: normal; font-size: 1.2rem; margin-bottom: 1.5rem; }
+  .plain { list-style: none; padding: 0; }
+</style>

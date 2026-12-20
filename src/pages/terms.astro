@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../data/site';
+---
+<Base title="Terms" description="Terms for using the Hervana website and booking consults.">
+  <section class="section">
+    <div class="wrap prose">
+      <h1>Terms of use</h1>
+      <p class="notice">PLACEHOLDER: a starting draft. Have it reviewed by a lawyer before launch.</p>
+      <h2>Information, not diagnosis</h2>
+      <p>Content on this website, including the symptom check and guides, is general information. It is not a diagnosis or a substitute for a consultation.</p>
+      <h2>Not for emergencies</h2>
+      <p>Hervana is not an emergency service. In an emergency, call 112 or go to your nearest hospital.</p>
+      <h2>Bookings and payments</h2>
+      <p>Bookings are confirmed by WhatsApp once payment is received. You can reschedule or cancel free up to 12 hours before your visit for a full refund. Refunds go back to the original payment method within 7 working days. [to confirm]</p>
+      <h2>Online consults</h2>
+      <p>Online consults follow India's Telemedicine Practice Guidelines. Your doctor may ask you to visit in person if needed.</p>
+      <h2>Contact</h2>
+      <p><a href={`mailto:${site.email}`}>{site.email}</a> · {site.phone}</p>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,106 @@
+---
+import '@fontsource-variable/fraunces';
+import '@fontsource-variable/inter';
+import '../styles/global.css';
+import { site } from '../data/site';
+import { url } from '../scripts/utils';
+import { t } from '../i18n/ui';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import SeasonalBanner from '../components/SeasonalBanner.astro';
+import WhatsAppFloat from '../components/WhatsAppFloat.astro';
+
+interface Props {
+  title: string;              // page title, without the brand
+  description?: string;
+  image?: string;             // social share image path
+  schema?: object | object[]; // extra JSON-LD for this page
+  waMessage?: string;         // pre-filled WhatsApp text for this page
+  noindex?: boolean;
+}
+const { title, description = site.description, image = '/og-image.png', schema, waMessage, noindex = false } = Astro.props;
+
+const fullTitle = title === 'Home' ? `Hervana | Menopause care for women in Bengaluru and online` : `${title} | Hervana`;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ogImage = new URL(url(image), Astro.site).href;
+
+// Clinic details on every page: helps Google show address, hours and phone.
+const clinic = {
+  '@context': 'https://schema.org',
+  '@type': 'MedicalClinic',
+  '@id': new URL(url('/'), Astro.site).href + '#clinic',
+  name: site.name,
+  slogan: site.tagline,
+  description: site.description,
+  url: new URL(url('/'), Astro.site).href,
+  logo: new URL(url('/favicon.svg'), Astro.site).href,
+  image: ogImage,
+  telephone: site.phone,
+  email: site.email,
+  priceRange: '₹₹',
+  medicalSpecialty: ['Gynecologic', 'Obstetric', 'Dietetics', 'Psychiatric', 'PhysicalTherapy'],
+  availableService: [
+    { '@type': 'MedicalTherapy', name: 'Perimenopause and menopause care' },
+    { '@type': 'MedicalTherapy', name: 'Nutrition counselling' },
+    { '@type': 'MedicalTherapy', name: 'Counselling and mental health support' },
+    { '@type': 'MedicalTherapy', name: 'Physiotherapy and strength training' },
+  ],
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: site.address.street,
+    addressLocality: site.address.locality,
+    addressRegion: site.address.region,
+    postalCode: site.address.postalCode,
+    addressCountry: site.address.country,
+  },
+  geo: { '@type': 'GeoCoordinates', latitude: site.address.geo.lat, longitude: site.address.geo.lng },
+  openingHours: site.hoursSchema,
+  areaServed: [{ '@type': 'City', name: 'Bengaluru' }, { '@type': 'Country', name: 'India' }],
+  sameAs: Object.values(site.social),
+};
+const schemas = [clinic, ...(schema ? (Array.isArray(schema) ? schema : [schema]) : [])];
+---
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta name="theme-color" content="#fbf6ec" />
+    <link rel="icon" href={url('/favicon.svg')} type="image/svg+xml" />
+    <link rel="sitemap" href={url('/sitemap-index.xml')} />
+
+    <!-- Open Graph: how links look when shared on WhatsApp, Facebook, LinkedIn -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Hervana" />
+    <meta property="og:locale" content={site.locale} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <!-- Regional languages: add hreflang links here when kn/hi pages launch -->
+    <link rel="alternate" hreflang="en-IN" href={canonical} />
+
+    {schemas.map((s) => <script type="application/ld+json" set:html={JSON.stringify(s)} />)}
+  </head>
+  <body>
+    <a class="skip" href="#main">{t('skip')}</a>
+    <SeasonalBanner />
+    <Header />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+    <WhatsAppFloat message={waMessage} />
+  </body>
+</html>

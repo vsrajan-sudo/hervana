@@ -1,0 +1,20 @@
+---
+import { testimonials } from '../data/site';
+import Chair from './Chair.astro';
+---
+<div class="grid grid--3 voices">
+  {testimonials.map((v) => (
+    <figure class="card voice">
+      <Chair size={32} class="voice__chair" />
+      <blockquote><p>“{v.quote}”</p></blockquote>
+      <figcaption class="quote-by">{v.name}, {v.age}, {v.area}</figcaption>
+    </figure>
+  ))}
+</div>
+<p class="hint center ph-note">PLACEHOLDER testimonials: replace with real quotes, with written consent.</p>
+<style>
+  .voice { margin: 0; }
+  .voice__chair { color: var(--terracotta); margin-bottom: 0.75rem; }
+  .voice blockquote { margin: 0 0 1rem; font-family: var(--font-head); font-size: 1.2rem; line-height: 1.4; }
+  .ph-note { margin-top: 1rem; }
+</style>

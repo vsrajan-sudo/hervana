@@ -1,0 +1,68 @@
+---
+import Base from '../../layouts/Base.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { guides } from '../../data/symptom-guides';
+import { services } from '../../data/site';
+import { url, wa } from '../../scripts/utils';
+
+export function getStaticPaths() {
+  return guides.map((g) => ({ params: { slug: g.slug }, props: { g } }));
+}
+const { g } = Astro.props;
+const expert = services.find((s) => s.id === g.expert)!;
+const others = guides.filter((x) => x.slug !== g.slug).slice(0, 3);
+const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
+const schema = [
+  {
+    '@context': 'https://schema.org', '@type': 'MedicalWebPage', name: g.title, description: g.summary, url: pageUrl,
+    about: { '@type': 'MedicalSignOrSymptom', name: g.title },
+    audience: { '@type': 'PeopleAudience', suggestedGender: 'female', suggestedMinAge: 35 },
+    publisher: { '@id': new URL(url('/'), Astro.site).href + '#clinic' },
+    ...(g.reviewedBy ? { reviewedBy: { '@type': 'Physician', name: g.reviewedBy } } : {}),
+  },
+  {
+    '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL(url('/'), Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: 'Symptoms', item: new URL(url('/symptoms'), Astro.site).href },
+      { '@type': 'ListItem', position: 3, name: g.title, item: pageUrl },
+    ],
+  },
+];
+---
+<Base title={g.search} description={g.summary} schema={schema} waMessage={`Hi Hervana, I read your guide on ${g.title.toLowerCase()} and have a question.`}>
+  <article>
+    <section class="page-hero">
+      <div class="wrap prose">
+        <nav class="crumbs" aria-label="Breadcrumb"><a href={url('/symptoms')}>Symptoms</a> / <span>{g.title}</span></nav>
+        <h1>{g.title}</h1>
+        <p class="lead">{g.summary}</p>
+      </div>
+    </section>
+    <section class="section section--blue">
+      <div class="wrap prose">
+        <h2>What it feels like</h2><p>{g.what}</p>
+        <h2>Why it happens</h2><p>{g.why}</p>
+        <h2>What helps</h2><ul class="ticks">{g.help.map((h) => <li>{h}</li>)}</ul>
+        <h2>When to see a doctor</h2><p class="notice">{g.when}</p>
+        <p class="hint">{g.reviewedBy ? `Medically reviewed by ${g.reviewedBy}.` : 'PLACEHOLDER: awaiting review by a Hervana doctor.'} This guide is general information, not a diagnosis.</p>
+        <div class="btn-row">
+          <a class="btn btn--primary" href={url(`/book?care=${expert.id}`)}>Book a {expert.name === 'OB GYN' ? 'doctor' : expert.name.toLowerCase()}</a>
+          <a class="btn btn--wa" href={wa(`Hi Hervana, I read your guide on ${g.title.toLowerCase()} and have a question.`)} rel="noopener" target="_blank">Ask us on WhatsApp</a>
+        </div>
+      </div>
+    </section>
+  </article>
+  <section class="section">
+    <div class="wrap">
+      <h2>Related guides</h2>
+      <div class="grid grid--3">
+        {others.map((o) => <a class="card" href={url(`/symptoms/${o.slug}`)}><h3>{o.title}</h3><p>{o.summary}</p></a>)}
+      </div>
+    </div>
+  </section>
+  <CtaBand />
+</Base>
+<style>
+  .crumbs { font-size: 0.95rem; margin-bottom: 1rem; color: var(--ink-soft); }
+  .grid .card { text-decoration: none; color: var(--ink); }
+</style>

@@ -1,0 +1,72 @@
+---
+import Base from '../layouts/Base.astro';
+import Img from '../components/Img.astro';
+import Programs from '../components/Programs.astro';
+import LeadForm from '../components/LeadForm.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { services, site } from '../data/site';
+import { url, wa, rupees } from '../scripts/utils';
+const details: Record<string, string[]> = {
+  obgyn: ['45-minute first visit, so there is time to listen', 'Hormone testing where useful, explained in plain words', 'HRT and non-hormonal options, honestly compared', 'Bone, heart and breast health checks'],
+  nutrition: ['Indian, vegetarian-friendly meal plans', 'Protein, calcium and iron for midlife', 'Weight and gut changes without crash diets'],
+  counselling: ['Mood swings, anxiety, low days', 'Relationship and family changes', 'One-to-one, in person or online'],
+  physio: ['Joint pain, back and posture', 'Pelvic floor and bladder control', 'A safe start to strength training'],
+};
+const serviceSchema = services.map((s) => ({
+  '@context': 'https://schema.org', '@type': 'Service', name: `${s.name}: ${s.short}`, provider: { '@id': new URL(url('/'), Astro.site).href + '#clinic' },
+  areaServed: 'Bengaluru, India', offers: { '@type': 'Offer', priceCurrency: 'INR', price: s.from },
+}));
+---
+<Base title="Care & programs" description="Menopause care in Bengaluru and online: OB GYN, nutritionist, counsellor and physiotherapist under one roof, plus the 12-week Hervana Reset. Prices from ₹1,200." schema={serviceSchema}>
+  <section class="page-hero">
+    <div class="wrap">
+      <span class="eyebrow">Care & programs</span>
+      <h1>One roof. Four experts. One plan.</h1>
+      <p class="lead">Hot flushes, sleep, mood and joints are connected. So our doctors, nutritionists, counsellors and physios work together, around you.</p>
+      <div class="btn-row"><a class="btn btn--primary" href={url('/book')}>Book a visit</a><a class="btn btn--ghost" href="#programs">See programs and prices</a></div>
+    </div>
+  </section>
+
+  {services.map((s, i) => (
+    <section class={`section ${i % 2 === 0 ? 'section--blue' : ''}`} id={s.id}>
+      <div class={`wrap split ${i % 2 ? 'split--rev' : ''}`}>
+        <div>
+          <span class="eyebrow">{s.short}</span>
+          <h2>{s.name}</h2>
+          <p class="lead">{s.body}</p>
+          <ul class="ticks">{details[s.id].map((d) => <li>{d}</li>)}</ul>
+          <p><strong>From {rupees(s.from)}</strong> · centre or online</p>
+          <a class="btn btn--primary" href={url(`/book?care=${s.id}`)}>Book {s.name.toLowerCase() === 'ob gyn' ? 'an OB GYN' : 'a ' + s.name.toLowerCase()}</a>
+        </div>
+        <Img alt={`${s.name} consultation at Hervana`} ph={`${s.name} with a client, warm natural light`} />
+      </div>
+    </section>
+  ))}
+
+  <section class="section" id="programs">
+    <div class="wrap">
+      <div class="center"><span class="eyebrow">Programs</span><h2>Start small. Or start properly.</h2></div>
+      <Programs />
+    </div>
+  </section>
+
+  <section class="section section--deep" id="gift">
+    <div class="wrap split">
+      <div>
+        <span class="eyebrow">Gift a consult</span>
+        <h2>Book a visit for Amma. From anywhere.</h2>
+        <p class="lead">Living abroad or in another city? Gift your mother, sister or friend a consult or the 12-week Reset. We'll call her, gently, and set it up.</p>
+        <p>Pay in rupees by UPI, or by international card in pounds or dollars.</p>
+        {site.payments.gift
+          ? <a class="btn btn--primary" href={site.payments.gift} rel="noopener">Buy a gift consult</a>
+          : <a class="btn btn--wa" href={wa('Hi Hervana, I would like to gift a consult to someone.')} rel="noopener" target="_blank">Gift a consult on WhatsApp</a>}
+      </div>
+      <div class="card" id="workplace">
+        <h3>For workplaces</h3>
+        <p>Talks, confidential consults and manager training for Bengaluru employers. Help the women who keep your teams running.</p>
+        <LeadForm id="work-lead" source="Workplace programme" button="Talk to us" interest="Workplace programme" />
+      </div>
+    </div>
+  </section>
+  <CtaBand />
+</Base>

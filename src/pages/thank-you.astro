@@ -1,0 +1,19 @@
+---
+import Base from '../layouts/Base.astro';
+import Chair from '../components/Chair.astro';
+import { url, wa } from '../scripts/utils';
+---
+<Base title="Thank you" noindex>
+  <section class="section center">
+    <div class="wrap">
+      <Chair size={64} class="ty-chair" />
+      <h1>Thank you. We'll be in touch.</h1>
+      <p class="lead">Someone from Hervana will message you on WhatsApp within one working day. If it's urgent, message us now.</p>
+      <div class="btn-row">
+        <a class="btn btn--wa" href={wa()} rel="noopener" target="_blank">WhatsApp us</a>
+        <a class="btn btn--ghost" href={url('/symptoms')}>Read the symptom guides</a>
+      </div>
+    </div>
+  </section>
+</Base>
+<style>.ty-chair { color: var(--terracotta); margin: 0 auto 1.5rem; }</style>

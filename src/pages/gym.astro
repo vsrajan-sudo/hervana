@@ -1,0 +1,74 @@
+---
+import Base from '../layouts/Base.astro';
+import Img from '../components/Img.astro';
+import LeadForm from '../components/LeadForm.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Faq from '../components/Faq.astro';
+import { site, programs } from '../data/site';
+import { rupees } from '../scripts/utils';
+const gym = programs.find((p) => p.id === 'gym')!;
+const gymFaq = [
+  { q: "I've never lifted weights. Is this for me?", a: 'Yes. Most of our members start at zero. A coach and a physio check you first, and every class is small and coached.' },
+  { q: 'Is it really women-only?', a: 'Yes. Members, coaches and staff in the gym are all women.' },
+  { q: 'What should I wear?', a: 'Anything comfortable you can move in, and clean indoor shoes. Salwar or track pants are both fine.' },
+  { q: 'I have knee or back pain.', a: 'Tell us at your trial. Our physiotherapist will adapt the exercises, and strength training often helps joint pain.' },
+];
+---
+<Base title="The gym" description="Strong at 45: a women-only strength gym in Bengaluru for women over 40. Small coached classes for bones, balance and mood. Book a free trial." waMessage="Hi Hervana, I'd like to book a free trial at the gym.">
+  <section class="page-hero">
+    <div class="wrap split">
+      <div>
+        <span class="eyebrow">The gym · Strong at 45</span>
+        <h1>A gym where nobody's watching.</h1>
+        <p class="lead">Small, coached strength classes for women over 40. No mirrors to perform for, no one to impress. Just getting stronger, together.</p>
+        <div class="btn-row"><a class="btn btn--primary" href="#trial">Book a free trial</a></div>
+      </div>
+      <Img alt="Women in their forties and fifties training together in a bright women-only gym" ph="small group class, women 40-60, bright studio" shape="portrait" eager />
+    </div>
+  </section>
+
+  <section class="section section--blue">
+    <div class="wrap">
+      <h2>Why strength, why now</h2>
+      <div class="grid grid--4">
+        <div class="card"><h3>Bones</h3><p>Women can lose bone quickly in the years around menopause. Lifting tells bones to stay strong.</p></div>
+        <div class="card"><h3>Muscle</h3><p>We lose muscle every decade after 40. Strength keeps you climbing stairs and carrying shopping for years.</p></div>
+        <div class="card"><h3>Mood and sleep</h3><p>Regular training lifts mood, eases anxiety and helps you sleep.</p></div>
+        <div class="card"><h3>Joints</h3><p>Stronger muscles take load off knees, hips and back.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap split">
+      <div>
+        <h2>How it works</h2>
+        <ol class="steps">
+          <li><strong>Free trial and check.</strong> Meet a coach, try a class, and a quick physio screen.</li>
+          <li><strong>Baseline.</strong> Grip strength, balance and, if you like, a bone density scan with our partner lab.</li>
+          <li><strong>Small classes.</strong> Up to 8 women, 3 times a week, always coached.</li>
+          <li><strong>Progress check every month,</strong> so you can see yourself getting stronger.</li>
+        </ol>
+        <p class="price">{rupees(gym.price)} <span class="price-note">{gym.priceNote}</span></p>
+        <p class="hint">PLACEHOLDER price and timings. Class times: mornings 6:30, 8:00, 10:00; evenings 5:30, 7:00.</p>
+      </div>
+      <div class="card" id="trial">
+        <h3>Book a free trial</h3>
+        <LeadForm id="gym-lead" source="Gym free trial" button="Book my free trial" interest="The gym" />
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--deep">
+    <div class="wrap" style="max-width:48rem">
+      <h2>Gym questions</h2>
+      <Faq items={gymFaq} />
+    </div>
+  </section>
+  <CtaBand title="Stronger starts with one class." waMessage="Hi Hervana, I'd like to book a free trial at the gym." />
+</Base>
+<style>
+  .steps { padding-left: 1.25rem; }
+  .steps li { margin-bottom: 0.75rem; }
+  .price .price-note { font-family: var(--font-body); font-size: 1rem; font-weight: 400; }
+</style>

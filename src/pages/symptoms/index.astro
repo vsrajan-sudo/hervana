@@ -1,0 +1,42 @@
+---
+import Base from '../../layouts/Base.astro';
+import SymptomCheck from '../../components/SymptomCheck.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { guides } from '../../data/symptom-guides';
+import { url } from '../../scripts/utils';
+---
+<Base title="Menopause symptoms explained" description="Hot flushes, poor sleep, mood changes, joint pain, irregular periods, brain fog: plain-English guides to perimenopause and menopause symptoms, and a free symptom check.">
+  <section class="page-hero">
+    <div class="wrap">
+      <span class="eyebrow">Symptoms</span>
+      <h1>Common doesn't mean you just live with it.</h1>
+      <p class="lead">Plain-English guides to what's happening in your body, why, and what actually helps.</p>
+    </div>
+  </section>
+  <section class="section section--blue" id="check">
+    <div class="wrap split">
+      <div><h2>What's your body telling you?</h2><p class="lead">Tap what you've noticed and we'll show you who can help.</p></div>
+      <SymptomCheck compact />
+    </div>
+  </section>
+  <section class="section">
+    <div class="wrap">
+      <h2>Symptom guides</h2>
+      <div class="grid grid--3">
+        {guides.map((g) => (
+          <a class="card guide" href={url(`/symptoms/${g.slug}`)}>
+            <h3>{g.title}</h3>
+            <p>{g.summary}</p>
+            <span class="guide__more">Read the guide →</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+  <CtaBand />
+</Base>
+<style>
+  .guide { text-decoration: none; color: var(--ink); display: block; }
+  .guide:hover { color: var(--ink); transform: translateY(-3px); }
+  .guide__more { color: var(--terracotta-dark); font-weight: 600; }
+</style>

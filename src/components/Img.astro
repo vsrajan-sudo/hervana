@@ -1,0 +1,13 @@
+---
+// Shows a real photo when `src` is set, otherwise a clearly marked placeholder box.
+interface Props { src?: string; alt: string; ph: string; shape?: 'portrait' | 'wide' | 'round' | ''; eager?: boolean; class?: string }
+import { url } from '../scripts/utils';
+const { src, alt, ph, shape = '', eager = false, class: cls = '' } = Astro.props;
+---
+{src ? (
+  <img class={`photo ${cls}`} src={url(src)} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" />
+) : (
+  <div class={`ph ${shape ? 'ph--' + shape : ''} ${cls}`} role="img" aria-label={alt}>
+    <span>PLACEHOLDER: {ph}</span>
+  </div>
+)}

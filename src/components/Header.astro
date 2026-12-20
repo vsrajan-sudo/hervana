@@ -1,0 +1,77 @@
+---
+import { nav } from '../data/site';
+import { languages, t } from '../i18n/ui';
+import { url } from '../scripts/utils';
+const path = Astro.url.pathname.replace(import.meta.env.BASE_URL.replace(/\/$/, ''), '') || '/';
+---
+<header class="hdr">
+  <div class="wrap hdr__in">
+    <a class="logo" href={url('/')} aria-label="Hervana home"><span class="logo__her">her</span><span class="logo__vana">vana</span></a>
+    <nav class="hdr__nav" id="site-nav" aria-label="Main">
+      <ul>
+        {nav.map((n) => (
+          <li><a href={url(n.href)} aria-current={path.startsWith(n.href) ? 'page' : undefined}>{n.label}</a></li>
+        ))}
+      </ul>
+      <div class="langs" aria-label="Language">
+        {Object.entries(languages).map(([code, l]) => (
+          l.ready
+            ? <span class="lang lang--on" lang={code}>{l.label}</span>
+            : <span class="lang" lang={code} title={`${l.name}: ${t('comingSoon')}`}>{l.label}<small> soon</small></span>
+        ))}
+      </div>
+    </nav>
+    <div class="hdr__act">
+      <a class="btn btn--primary hdr__book" href={url('/book')}>{t('book')}</a>
+      <button class="burger" type="button" aria-expanded="false" aria-controls="site-nav">
+        <span class="visually-hidden">{t('menu')}</span><span class="burger__bars" aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+</header>
+<script>
+  const btn = document.querySelector<HTMLButtonElement>('.burger');
+  const navEl = document.getElementById('site-nav');
+  btn?.addEventListener('click', () => {
+    const open = btn.getAttribute('aria-expanded') === 'true';
+    btn.setAttribute('aria-expanded', String(!open));
+    navEl?.classList.toggle('is-open', !open);
+    document.body.style.overflow = open ? '' : 'hidden';
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && btn?.getAttribute('aria-expanded') === 'true') btn.click();
+  });
+</script>
+<style>
+  .hdr { position: sticky; top: 0; z-index: 50; background: rgba(251, 246, 236, 0.96); backdrop-filter: blur(8px); border-bottom: 1px solid rgba(38, 51, 64, 0.08); }
+  .hdr__in { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 68px; }
+  .logo { font-family: var(--font-body); font-size: 1.9rem; letter-spacing: -0.03em; text-decoration: none; font-weight: 400; line-height: 1; }
+  .logo__her { color: var(--terracotta); }
+  .logo__vana { color: var(--ink-soft); }
+  .hdr__act { display: flex; align-items: center; gap: 0.5rem; }
+  .hdr__book { min-height: 44px; padding: 0.5rem 1.1rem; font-size: 0.95rem; }
+  .burger { width: 48px; height: 48px; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
+  .burger__bars, .burger__bars::before, .burger__bars::after { display: block; width: 24px; height: 2px; background: var(--ink); position: relative; transition: transform 0.2s; }
+  .burger__bars::before, .burger__bars::after { content: ''; position: absolute; left: 0; }
+  .burger__bars::before { top: -7px; } .burger__bars::after { top: 7px; }
+  .burger[aria-expanded='true'] .burger__bars { background: transparent; }
+  .burger[aria-expanded='true'] .burger__bars::before { transform: translateY(7px) rotate(45deg); }
+  .burger[aria-expanded='true'] .burger__bars::after { transform: translateY(-7px) rotate(-45deg); }
+  .hdr__nav { position: fixed; inset: 68px 0 0 0; background: var(--cream); padding: 1.5rem var(--gap); display: none; overflow-y: auto; }
+  .hdr__nav.is-open { display: block; }
+  .hdr__nav ul { list-style: none; margin: 0; padding: 0; }
+  .hdr__nav li a { display: block; padding: 0.9rem 0; font-family: var(--font-head); font-size: 1.6rem; text-decoration: none; color: var(--ink); border-bottom: 1px solid rgba(38, 51, 64, 0.1); }
+  .hdr__nav a[aria-current='page'] { color: var(--terracotta); }
+  .langs { display: flex; gap: 1rem; margin-top: 1.5rem; font-size: 1rem; }
+  .lang { color: var(--ink-soft); }
+  .lang small { font-size: 0.7rem; }
+  .lang--on { font-weight: 700; color: var(--ink); }
+  @media (min-width: 1080px) {
+    .burger { display: none; }
+    .hdr__nav { position: static; display: flex !important; align-items: center; gap: 1.5rem; padding: 0; background: none; overflow: visible; }
+    .hdr__nav ul { display: flex; gap: 1.25rem; }
+    .hdr__nav li a { font-family: var(--font-body); font-size: 0.98rem; border: 0; padding: 0.5rem 0; }
+    .langs { margin: 0; font-size: 0.85rem; gap: 0.6rem; }
+    .lang small { display: none; }
+  }
+</style>

@@ -1,0 +1,82 @@
+---
+// Free symptom check: the founder's symptom picker, moved to the front.
+// Nothing is stored on a server. Results go to WhatsApp or into booking.
+import { symptoms, services, site } from '../data/site';
+import { url } from '../scripts/utils';
+interface Props { compact?: boolean }
+const { compact = false } = Astro.props;
+const experts = Object.fromEntries(services.map((s) => [s.id, { name: s.name, short: s.short }]));
+const cfg = { symptoms, experts, whatsapp: site.whatsapp, bookUrl: url('/book') };
+---
+<div class="sc" data-sc>
+  <form class="sc__form" novalidate>
+    <fieldset>
+      <legend class={compact ? 'visually-hidden' : 'sc__legend'}>Tap everything you've noticed lately</legend>
+      <ul class="chips">
+        {symptoms.map((s) => (
+          <li><button type="button" class="chip" aria-pressed="false" data-id={s.id}>{s.label}</button></li>
+        ))}
+      </ul>
+    </fieldset>
+    <p class="hint">No sign-up, no judgement. This is not a diagnosis.</p>
+    <button type="submit" class="btn btn--primary">See who can help</button>
+    <p class="sc__err" role="alert" hidden>Pick at least one to continue.</p>
+  </form>
+  <div class="sc__result card" hidden tabindex="-1" aria-live="polite">
+    <h3>Here's where we'd start</h3>
+    <p class="sc__summary"></p>
+    <ul class="ticks sc__experts"></ul>
+    <p class="hint">Many of these are linked to changing hormones, and all of them can be helped. A first visit with a doctor puts the picture together.</p>
+    <div class="btn-row">
+      <a class="btn btn--wa sc__wa" href="#" rel="noopener" target="_blank">Send this to my WhatsApp</a>
+      <a class="btn btn--primary sc__book" href="#">Book with a doctor</a>
+      <button type="button" class="btn btn--ghost sc__reset">Start again</button>
+    </div>
+  </div>
+</div>
+<script is:inline define:vars={{ cfg }}>
+  document.querySelectorAll('[data-sc]').forEach(function (root) {
+    var form = root.querySelector('form');
+    var result = root.querySelector('.sc__result');
+    var err = root.querySelector('.sc__err');
+    root.querySelectorAll('.chip').forEach(function (c) {
+      c.addEventListener('click', function () {
+        c.setAttribute('aria-pressed', c.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+        err.hidden = true;
+      });
+    });
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var ids = Array.from(root.querySelectorAll('.chip[aria-pressed="true"]')).map(function (c) { return c.dataset.id; });
+      if (!ids.length) { err.hidden = false; return; }
+      var picked = cfg.symptoms.filter(function (s) { return ids.indexOf(s.id) > -1; });
+      var labels = picked.map(function (s) { return s.label; });
+      var ex = {};
+      picked.forEach(function (s) { ex[s.expert] = true; });
+      ex.obgyn = true; // a doctor's view first, always
+      root.querySelector('.sc__summary').textContent = 'You picked: ' + labels.join(', ') + '.';
+      var list = root.querySelector('.sc__experts');
+      list.innerHTML = '';
+      Object.keys(ex).forEach(function (k) {
+        var li = document.createElement('li');
+        li.textContent = cfg.experts[k].name + ': ' + cfg.experts[k].short;
+        list.appendChild(li);
+      });
+      var msg = 'Hi Hervana, I took your symptom check. I have noticed: ' + labels.join(', ') + '. Could you help me choose the right first visit?';
+      root.querySelector('.sc__wa').href = 'https://wa.me/' + cfg.whatsapp + '?text=' + encodeURIComponent(msg);
+      root.querySelector('.sc__book').href = cfg.bookUrl + '?symptoms=' + ids.join(',');
+      try { sessionStorage.setItem('hv-symptoms', ids.join(',')); } catch (x) {}
+      form.hidden = true; result.hidden = false; result.focus();
+    });
+    root.querySelector('.sc__reset').addEventListener('click', function () {
+      root.querySelectorAll('.chip').forEach(function (c) { c.setAttribute('aria-pressed', 'false'); });
+      result.hidden = true; form.hidden = false;
+    });
+  });
+</script>
+<style>
+  fieldset { border: 0; padding: 0; margin: 0 0 1rem; }
+  .sc__legend { font-weight: 600; margin-bottom: 1rem; font-size: 1.1rem; }
+  .sc__err { color: var(--terracotta-dark); font-weight: 600; margin-top: 0.75rem; }
+  .sc__result:focus { outline: none; }
+</style>

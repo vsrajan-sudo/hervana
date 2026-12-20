@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# If the site is not at https://hervana.in, update this line.
+Sitemap: https://hervana.in/sitemap-index.xml

@@ -1,0 +1,58 @@
+---
+// Lead capture. Sends to Web3Forms (free) when a key is set in site.ts,
+// otherwise opens WhatsApp with the details so no lead is lost.
+import { site } from '../data/site';
+import { url } from '../scripts/utils';
+import { t } from '../i18n/ui';
+interface Props { id?: string; source: string; button?: string; interest?: string }
+const { id = 'lead', source, button = 'Keep me posted', interest = '' } = Astro.props;
+const cfg = { key: site.web3formsKey, whatsapp: site.whatsapp, thanks: url('/thank-you') };
+---
+<form class="lead-form" id={id} action="https://api.web3forms.com/submit" method="POST" data-lead>
+  <input type="hidden" name="access_key" value={site.web3formsKey} />
+  <input type="hidden" name="subject" value={`New Hervana lead: ${source}`} />
+  <input type="hidden" name="source" value={source} />
+  <input type="hidden" name="redirect" value={new URL(url('/thank-you'), Astro.site).href} />
+  <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" />
+  <div class="field">
+    <label for={`${id}-name`}>Your name</label>
+    <input id={`${id}-name`} name="name" autocomplete="given-name" required />
+  </div>
+  <div class="field">
+    <label for={`${id}-phone`}>Mobile (WhatsApp)</label>
+    <input id={`${id}-phone`} name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="98xxx xxxxx" pattern="[0-9 +\-]{10,15}" required />
+  </div>
+  <div class="field">
+    <label for={`${id}-interest`}>I'm interested in</label>
+    <select id={`${id}-interest`} name="interest">
+      {['Booking a consult', 'The 12-week Reset', 'The gym', 'Community circles', 'Gifting a consult', 'Workplace programme', 'Just curious'].map((o) => (
+        <option selected={o === interest}>{o}</option>
+      ))}
+    </select>
+  </div>
+  <label class="check field"><input type="checkbox" name="consent" required /> <span>Hervana may contact me on WhatsApp or phone. {t('privacyLine')} <a href={url('/privacy')}>Privacy</a></span></label>
+  <button class="btn btn--primary" type="submit">{button}</button>
+  <p class="form-msg" role="status" hidden></p>
+</form>
+<script is:inline define:vars={{ cfg }}>
+  document.querySelectorAll('[data-lead]').forEach(function (form) {
+    if (form.dataset.bound) return; form.dataset.bound = '1';
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var msg = form.querySelector('.form-msg');
+      if (!form.reportValidity()) return;
+      var d = new FormData(form);
+      if (!cfg.key) {
+        var text = 'Hi Hervana, I am ' + d.get('name') + ' (' + d.get('phone') + '). I am interested in: ' + d.get('interest') + '.';
+        window.open('https://wa.me/' + cfg.whatsapp + '?text=' + encodeURIComponent(text), '_blank', 'noopener');
+        msg.hidden = false; msg.textContent = 'Opening WhatsApp so you can send us your details.';
+        return;
+      }
+      msg.hidden = false; msg.textContent = 'Sending…';
+      fetch('https://api.web3forms.com/submit', { method: 'POST', body: d, headers: { Accept: 'application/json' } })
+        .then(function (r) { return r.json(); })
+        .then(function (j) { if (j.success) { window.location.href = cfg.thanks; } else { throw new Error(); } })
+        .catch(function () { msg.textContent = 'Sorry, that did not go through. Please try again or message us on WhatsApp.'; });
+    });
+  });
+</script>

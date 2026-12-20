@@ -1,0 +1,33 @@
+---
+import { banners } from '../data/site';
+import { url } from '../scripts/utils';
+const data = banners.map((b) => ({ ...b, link: url(b.link) }));
+---
+<div id="season" class="season" hidden>
+  <div class="wrap season__in">
+    <a class="season__text" href="#"></a>
+    <button class="season__x" type="button" aria-label="Dismiss announcement">×</button>
+  </div>
+</div>
+<script is:inline define:vars={{ data }}>
+  (function () {
+    var today = new Date().toISOString().slice(0, 10);
+    var b = data.find(function (x) { return today >= x.start && today <= x.end; });
+    if (!b) return;
+    var key = 'hv-banner-' + b.start;
+    try { if (localStorage.getItem(key)) return; } catch (e) {}
+    var el = document.getElementById('season');
+    var a = el.querySelector('.season__text');
+    a.textContent = b.text; a.href = b.link; el.hidden = false;
+    el.querySelector('.season__x').addEventListener('click', function () {
+      el.hidden = true; try { localStorage.setItem(key, '1'); } catch (e) {}
+    });
+  })();
+</script>
+<style>
+  .season { background: var(--leaf); color: var(--white); font-size: 0.95rem; }
+  .season__in { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 44px; }
+  .season__text { color: var(--white); text-decoration: none; padding-block: 0.5rem; }
+  .season__text:hover { color: var(--white); text-decoration: underline; }
+  .season__x { background: none; border: 0; color: var(--white); font-size: 1.6rem; width: 44px; height: 44px; cursor: pointer; flex: none; }
+</style>

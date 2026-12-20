@@ -1,0 +1,17 @@
+---
+import { url, wa, telHref } from '../scripts/utils';
+import { t } from '../i18n/ui';
+interface Props { title?: string; text?: string; waMessage?: string }
+const { title = 'Ready when you are.', text = 'Book a visit, or just say hello on WhatsApp.', waMessage } = Astro.props;
+---
+<section class="section section--ink center">
+  <div class="wrap">
+    <h2>{title}</h2>
+    <p class="lead">{text}</p>
+    <div class="btn-row">
+      <a class="btn btn--primary" href={url('/book')}>{t('book')}</a>
+      <a class="btn btn--wa" href={wa(waMessage)} rel="noopener" target="_blank">{t('whatsapp')}</a>
+      <a class="btn btn--ghost" href={telHref}>{t('call')}</a>
+    </div>
+  </div>
+</section>

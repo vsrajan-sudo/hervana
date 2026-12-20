@@ -1,0 +1,25 @@
+---
+import { programs } from '../data/site';
+import { url, rupees } from '../scripts/utils';
+const href = (id: string) => (id === 'gym' ? url('/gym#trial') : url(`/book?care=${id}`));
+---
+<div class="grid grid--3">
+  {programs.map((p) => (
+    <article class={`card ${p.featured ? 'card--featured' : ''}`}>
+      {p.featured && <span class="badge">Most complete</span>}
+      <h3>{p.name}</h3>
+      <p class="price">{rupees(p.price)}</p>
+      <p class="price-note">{p.priceNote}</p>
+      <ul class="ticks">{p.points.map((pt) => <li>{pt}</li>)}</ul>
+      <a class="btn btn--primary" href={href(p.id)}>{p.cta}</a>
+    </article>
+  ))}
+</div>
+<p class="pay-row hint center">
+  Pay by <strong>UPI</strong> (GPay, PhonePe, Paytm, BHIM), cards or netbanking. EMI available on the Reset.
+  <span class="ph-tag">PLACEHOLDER prices, confirm with founder</span>
+</p>
+<style>
+  .pay-row { margin-top: 1.5rem; }
+  .ph-tag { display: block; margin-top: 0.25rem; font-size: 0.8rem; }
+</style>

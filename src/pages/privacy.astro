@@ -1,0 +1,26 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../data/site';
+---
+<Base title="Privacy policy" description="How Hervana collects, uses and protects your personal and health information.">
+  <section class="section">
+    <div class="wrap prose">
+      <h1>Privacy policy</h1>
+      <p class="notice">PLACEHOLDER: a starting draft in plain language. Have it reviewed by a lawyer for the Digital Personal Data Protection Act, 2023 and medical-records rules before launch.</p>
+      <p><strong>The short version:</strong> what you share with Hervana stays between you and your care team. We never sell your data.</p>
+      <h2>What we collect</h2>
+      <p>Your name, mobile number and email when you fill in a form or book; the symptoms you choose to share; and payment confirmation from our payment provider (we never see your card or UPI PIN).</p>
+      <h2>Why we use it</h2>
+      <p>To reply to you, book and prepare for your visit, provide care, and, if you agree, send you community updates. You can opt out of updates at any time.</p>
+      <h2>Who we share it with</h2>
+      <p>Only your Hervana care team and the services that help us run: our form provider (Web3Forms), payment provider (such as Razorpay) and WhatsApp. We do not share it with advertisers.</p>
+      <h2>The symptom check</h2>
+      <p>The free symptom check runs in your browser. Nothing is sent to us unless you choose to send it on WhatsApp or book.</p>
+      <h2>Your rights</h2>
+      <p>You can ask to see, correct or delete your information, or withdraw consent, by writing to <a href={`mailto:${site.email}`}>{site.email}</a>. Grievance officer: [name, to confirm].</p>
+      <h2>Keeping it safe</h2>
+      <p>We keep only what we need, limit who can see it, and keep medical records as the law requires.</p>
+      <p class="hint">Last updated: [date]</p>
+    </div>
+  </section>
+</Base>

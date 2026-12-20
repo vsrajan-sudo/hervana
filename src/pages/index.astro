@@ -1,0 +1,194 @@
+---
+import Base from '../layouts/Base.astro';
+import Img from '../components/Img.astro';
+import Chair from '../components/Chair.astro';
+import SymptomCheck from '../components/SymptomCheck.astro';
+import Programs from '../components/Programs.astro';
+import Testimonials from '../components/Testimonials.astro';
+import Faq from '../components/Faq.astro';
+import LeadForm from '../components/LeadForm.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { services, faqs, founders } from '../data/site';
+import { url, wa, rupees } from '../scripts/utils';
+import { t } from '../i18n/ui';
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+const pavithra = founders[0];
+---
+<Base title="Home" schema={faqSchema}>
+  <!-- 3. Hero -->
+  <section class="hero">
+    <div class="wrap hero__grid">
+      <div class="hero__copy">
+        <span class="eyebrow">Women-only menopause care · Bengaluru + online</span>
+        <h1>It's not “just age”. Let's talk about it.</h1>
+        <p class="lead">Hervana is a women-only menopause care centre in Bengaluru, with doctors, nutritionists, counsellors and a strength gym under one roof. Online across India.</p>
+        <div class="btn-row">
+          <a class="btn btn--primary" href="#check">{t('symptomCheck')}</a>
+          <a class="btn btn--wa" href={wa()} rel="noopener" target="_blank">{t('whatsapp')}</a>
+        </div>
+        <ul class="trust" aria-label="Why Hervana">
+          <li>Women-only</li><li>45-minute first visits</li><li>Bengaluru centre + online</li>
+        </ul>
+      </div>
+      <Img alt="Indian women in their forties and fifties laughing together at Hervana" ph="warm colour photo, Indian women 40-55 laughing together (hero)" shape="portrait" eager />
+    </div>
+  </section>
+
+  <!-- 4. Manifesto -->
+  <section class="section section--blue manifesto">
+    <div class="wrap">
+      <span class="eyebrow">It's not just you</span>
+      <p class="manifesto__big">Nobody warned us about menopause. Our mothers called it “it”. Our doctors said it's normal. Dinner was still on the table.</p>
+      <p class="manifesto__big manifesto__em">Nobody asked.</p>
+      <p class="lead">So we're making Hervana, a women-only place in Bengaluru to finally talk about it. The hot flushes, the sleepless nights, all of it. Doctors who listen, a gym where nobody's watching, and women who've been there.</p>
+      <p class="manifesto__sign"><Chair size={36} /> Pull up a chair.</p>
+    </div>
+  </section>
+
+  <!-- 5. Symptom check -->
+  <section class="section" id="check">
+    <div class="wrap">
+      <div class="split">
+        <div>
+          <span class="eyebrow">Free · 2 minutes</span>
+          <h2>What's your body telling you?</h2>
+          <p class="lead">Tap what you've noticed. We'll tell you who can help, and you can send the summary to your own WhatsApp to read later.</p>
+        </div>
+        <SymptomCheck compact />
+      </div>
+    </div>
+  </section>
+
+  <div class="kolam" aria-hidden="true"></div>
+
+  <!-- 6. Four experts -->
+  <section class="section">
+    <div class="wrap">
+      <span class="eyebrow">Care</span>
+      <h2>One roof. Four experts. One plan.</h2>
+      <p class="lead">Because hot flushes, sleep, mood and joints are connected. Your care should be too.</p>
+      <div class="grid grid--4 experts">
+        {services.map((s) => (
+          <a class="card expert" href={url(`/care#${s.id}`)}>
+            <h3>{s.name}</h3>
+            <p class="expert__short">{s.short}</p>
+            <p>{s.body}</p>
+            <p class="expert__from">from {rupees(s.from)}</p>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Gym -->
+  <section class="section section--deep">
+    <div class="wrap split split--rev">
+      <div>
+        <span class="eyebrow">The gym</span>
+        <h2>A gym where nobody's watching.</h2>
+        <p class="lead">Strong at 45: small, coached strength classes built for women over 40. For bones, balance, mood, and the stairs at home.</p>
+        <div class="btn-row">
+          <a class="btn btn--primary" href={url('/gym#trial')}>Book a free trial</a>
+          <a class="btn btn--ghost" href={url('/gym')}>See the gym</a>
+        </div>
+      </div>
+      <Img alt="Woman in her fifties lifting a kettlebell in Hervana's women-only gym" ph="woman 45+ lifting weights, women-only studio" />
+    </div>
+  </section>
+
+  <!-- 8. Programs -->
+  <section class="section" id="programs">
+    <div class="wrap">
+      <div class="center">
+        <span class="eyebrow">Programs and prices</span>
+        <h2>Start small. Or start properly.</h2>
+        <p class="lead">A single consult, or a 12-week plan that sees it through.</p>
+      </div>
+      <Programs />
+    </div>
+  </section>
+
+  <!-- 9. Founder note -->
+  <section class="section section--blue">
+    <div class="wrap split">
+      <Img src={pavithra.image} alt="Pavithra, founder of Hervana" ph="B&W portrait of Pavithra, founder" shape="portrait" />
+      <div>
+        <span class="eyebrow">Why Hervana exists</span>
+        <p class="quote">“I built the place I wished I'd had.”</p>
+        <p>{pavithra.story[1]}</p>
+        <p>{pavithra.story[2]}</p>
+        <p class="signature" aria-label="Signed, Pavithra">Pavithra</p>
+        <p class="quote-by">Pavithra, Founder</p>
+        <a class="btn btn--ghost" href={url('/our-story')}>Read our story</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10. Voices -->
+  <section class="section">
+    <div class="wrap">
+      <div class="center">
+        <span class="eyebrow">Voices</span>
+        <h2>Women who pulled up a chair.</h2>
+      </div>
+      <Testimonials />
+      <div class="video-slot">
+        <Img alt="Short video of a Hervana member sharing her story" ph="30-second video: a real woman's story (YouTube embed)" shape="wide" />
+      </div>
+    </div>
+  </section>
+
+  <!-- 11. Community + waitlist (main lead capture) -->
+  <section class="section section--deep" id="waitlist">
+    <div class="wrap split">
+      <div>
+        <span class="eyebrow">The Chair</span>
+        <h2>Circles, talks and walks with women who get it.</h2>
+        <p class="lead">Free monthly Pull up a chair circles, at the centre and online. Plus one honest letter a month. No spam, ever.</p>
+        <p><strong>Next circle:</strong> Saturday, 16 January, 11 am, Indiranagar and on Zoom. <span class="hint">(PLACEHOLDER date)</span></p>
+        <a class="btn btn--wa" href={wa('Hi Hervana, please add me to the Pull up a chair WhatsApp circle.')} rel="noopener" target="_blank">Join our WhatsApp circle</a>
+      </div>
+      <div class="card">
+        <h3>Join the founding members list</h3>
+        <p class="hint">Early access and launch pricing when the centre opens.</p>
+        <LeadForm id="home-lead" source="Homepage waitlist" button="Count me in" interest="Community circles" />
+      </div>
+    </div>
+  </section>
+
+  <!-- 12. FAQ -->
+  <section class="section">
+    <div class="wrap prose-wide">
+      <h2 class="center">Questions women ask us</h2>
+      <Faq />
+    </div>
+  </section>
+
+  <!-- 13. Final CTA -->
+  <CtaBand />
+</Base>
+
+<style>
+  .hero { padding-block: clamp(2rem, 6vw, 4.5rem); }
+  .hero__grid { display: grid; gap: 2rem; align-items: center; }
+  @media (min-width: 900px) { .hero__grid { grid-template-columns: 1.15fr 0.85fr; gap: 3.5rem; } }
+  .hero h1 { max-width: 14ch; }
+  .trust { list-style: none; padding: 0; margin: 1.75rem 0 0; display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; font-size: 0.95rem; font-weight: 600; color: var(--leaf); }
+  .trust li::before { content: '●'; margin-right: 0.45rem; font-size: 0.6rem; vertical-align: middle; color: var(--terracotta); }
+  .manifesto__big { font-family: var(--font-head); font-size: clamp(1.6rem, 5vw, 2.6rem); line-height: 1.25; max-width: 26ch; margin-bottom: 0.4em; }
+  .manifesto__em { color: var(--terracotta-dark); font-style: italic; margin-bottom: 1.5rem; }
+  .manifesto__sign { display: flex; align-items: center; gap: 0.75rem; font-family: var(--font-head); font-size: 1.5rem; margin: 1.5rem 0 0; color: var(--leaf); }
+  .experts { margin-top: 2rem; }
+  .expert { text-decoration: none; color: var(--ink); transition: transform 0.15s; display: block; }
+  .expert:hover { transform: translateY(-3px); color: var(--ink); }
+  .expert__short { color: var(--leaf); font-weight: 600; }
+  .expert__from { font-weight: 600; color: var(--terracotta-dark); margin-top: 1rem; }
+  .signature { font-family: var(--font-head); font-style: italic; font-size: 2.2rem; color: var(--terracotta); margin: 0.5rem 0 0; transform: rotate(-3deg); width: fit-content; }
+  .video-slot { margin-top: 2.5rem; max-width: 48rem; margin-inline: auto; }
+  .prose-wide { max-width: 48rem; }
+</style>

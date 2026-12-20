@@ -1,0 +1,52 @@
+---
+import Base from '../layouts/Base.astro';
+import Img from '../components/Img.astro';
+import Chair from '../components/Chair.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { founders } from '../data/site';
+import { url, wa } from '../scripts/utils';
+---
+<Base title="Our story" description="Why Hervana exists: founder Pavithra's story, and the friends who pulled up a chair to build a women-only menopause care centre in Bengaluru.">
+  <section class="page-hero">
+    <div class="wrap">
+      <span class="eyebrow">Our story</span>
+      <h1>Women deserve more than “it's normal”.</h1>
+      <p class="lead">Nobody warned us about menopause. Our mothers called it “it”. Our doctors said it's normal. Dinner was still on the table. Nobody asked.</p>
+      <p class="lead">So we're making Hervana, a women-only place in Bengaluru to finally talk about it. The hot flushes, the sleepless nights, all of it. There will be doctors who listen, a gym where nobody's watching, and women who've been there.</p>
+      <p class="sign"><Chair size={36} /> Pull up a chair. Let's share, heal and enjoy.</p>
+    </div>
+  </section>
+
+  {founders.map((f, i) => (
+    <section class={`section ${i % 2 === 0 ? 'section--blue' : ''}`}>
+      <div class={`wrap split ${i % 2 ? 'split--rev' : ''}`}>
+        <Img src={f.image} alt={`${f.name}, ${f.role} of Hervana`} ph={`B&W portrait of ${f.name}`} shape="portrait" />
+        <div>
+          <span class="eyebrow">{f.role}</span>
+          <h2>{f.name}</h2>
+          {f.story.map((p) => <p>{p}</p>)}
+        </div>
+      </div>
+    </section>
+  ))}
+
+  <section class="section center">
+    <div class="wrap">
+      <h2>What we believe</h2>
+      <div class="grid grid--3 beliefs">
+        <div class="card"><h3>Understanding first</h3><p>Every woman deserves to know why her body is changing, and what she can do about it.</p></div>
+        <div class="card"><h3>Common isn't the same as normal</h3><p>Common symptoms can still be treated. Tolerating them is a habit, not a superpower.</p></div>
+        <div class="card"><h3>Nobody does this alone</h3><p>Doctors, experts and women who've been there, around one table.</p></div>
+      </div>
+      <div class="btn-row">
+        <a class="btn btn--primary" href={url('/community')}>Join the community</a>
+        <a class="btn btn--wa" href={wa('Hi Hervana, I read your story and would love to share mine.')} rel="noopener" target="_blank">Share your story</a>
+      </div>
+    </div>
+  </section>
+  <CtaBand />
+</Base>
+<style>
+  .sign { display: flex; align-items: center; gap: 0.75rem; font-family: var(--font-head); font-size: 1.4rem; color: var(--leaf); }
+  .beliefs { text-align: left; margin-top: 2rem; }
+</style>

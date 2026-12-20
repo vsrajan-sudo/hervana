@@ -1,0 +1,247 @@
+---
+import Base from '../layouts/Base.astro';
+import { services, programs, symptoms, doctors, site } from '../data/site';
+import { url, rupees } from '../scripts/utils';
+import { t } from '../i18n/ui';
+
+// Choices for step 1. Fee is what the visitor pays now.
+const care = [
+  ...services.map((s) => ({ id: s.id, name: `${s.name} consult`, note: s.short, fee: s.from, pay: site.payments.consult })),
+  { id: 'reset', name: '12-week Hervana Reset', note: 'Four experts, one plan', fee: programs.find((p) => p.id === 'reset')!.price, pay: site.payments.reset },
+];
+const slots = ['9:00 am', '10:30 am', '12:00 pm', '4:00 pm', '5:30 pm', '7:00 pm'];
+const cfg = { care, key: site.web3formsKey, whatsapp: site.whatsapp, thanks: url('/thank-you') };
+---
+<Base title="Book a visit" description="Book a menopause consult at Hervana, Bengaluru or online. Choose your expert and time, tell us how you feel, and pay by UPI or card." waMessage="Hi Hervana, I need help booking a visit.">
+  <section class="page-hero">
+    <div class="wrap book-wrap">
+      <span class="eyebrow">Book a visit</span>
+      <h1>Let's find you a time.</h1>
+      <p class="lead">Four quick steps. We'll confirm your slot on WhatsApp within two working hours.</p>
+    </div>
+  </section>
+
+  <section class="section section--blue book-section">
+    <div class="wrap book-wrap">
+      <ol class="stepper" aria-label="Booking steps">
+        <li data-dot="1" class="is-on">Care</li><li data-dot="2">When</li><li data-dot="3">About you</li><li data-dot="4">Pay</li>
+      </ol>
+
+      <form id="book" class="card" action="https://api.web3forms.com/submit" method="POST" novalidate>
+        <input type="hidden" name="access_key" value={site.web3formsKey} />
+        <input type="hidden" name="subject" value="New Hervana booking request" />
+        <input type="hidden" name="redirect" value={new URL(url('/thank-you'), Astro.site).href} />
+        <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" />
+        <input type="hidden" name="doctor" id="b-doctor" />
+
+        <!-- Step 1 -->
+        <fieldset class="step" data-step="1">
+          <legend><h2>What would you like to book?</h2></legend>
+          <div class="opts">
+            {care.map((c, i) => (
+              <label class="opt">
+                <input type="radio" name="care" value={c.id} checked={i === 0} required />
+                <span class="opt__body"><strong>{c.name}</strong><span>{c.note}</span><span class="opt__fee">{rupees(c.fee)}</span></span>
+              </label>
+            ))}
+          </div>
+          <p class="hint">Not sure? Most women start with an OB GYN consult.</p>
+        </fieldset>
+
+        <!-- Step 2 -->
+        <fieldset class="step" data-step="2">
+          <legend><h2>Where and when?</h2></legend>
+          <div class="seg" role="radiogroup" aria-label="Visit type">
+            <label class="opt opt--seg"><input type="radio" name="mode" value="Centre (Bengaluru)" checked /><span class="opt__body"><strong>At the centre</strong><span>Bengaluru</span></span></label>
+            <label class="opt opt--seg"><input type="radio" name="mode" value="Online (video)" /><span class="opt__body"><strong>Online</strong><span>Video, anywhere</span></span></label>
+          </div>
+          <div class="field">
+            <label for="b-date">Preferred date</label>
+            <input id="b-date" name="date" type="date" required />
+          </div>
+          <p class="label-like" id="slot-label">Preferred time</p>
+          <div class="slots" role="radiogroup" aria-labelledby="slot-label">
+            {slots.map((s, i) => (
+              <label class="slot"><input type="radio" name="time" value={s} checked={i === 2} /><span>{s}</span></label>
+            ))}
+          </div>
+          <p class="hint">PLACEHOLDER slots. Live availability can be added later with a booking tool (for example Cal.com or Practo).</p>
+        </fieldset>
+
+        <!-- Step 3 -->
+        <fieldset class="step" data-step="3">
+          <legend><h2>A little about you</h2></legend>
+          <div class="field"><label for="b-name">Your name</label><input id="b-name" name="name" autocomplete="name" required /></div>
+          <div class="field"><label for="b-phone">Mobile (WhatsApp)</label><input id="b-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" pattern="[0-9 +\-]{10,15}" placeholder="98xxx xxxxx" required /></div>
+          <div class="field"><label for="b-age">Age <span class="hint">(optional)</span></label><input id="b-age" name="age" type="number" inputmode="numeric" min="18" max="99" /></div>
+          <p class="label-like">What are you experiencing? <span class="hint">(optional, helps your doctor prepare)</span></p>
+          <ul class="chips">
+            {symptoms.map((s) => (
+              <li><label class="chip-check"><input type="checkbox" name="symptoms" value={s.label} data-id={s.id} /><span>{s.label}</span></label></li>
+            ))}
+          </ul>
+          <div class="field" style="margin-top:1rem"><label for="b-notes">Anything else? <span class="hint">(optional)</span></label><textarea id="b-notes" name="notes" rows="3"></textarea></div>
+          <label class="check field"><input type="checkbox" name="consent" required /><span>I agree to the <a href={url('/terms')}>terms</a> and <a href={url('/privacy')}>privacy policy</a>. {t('privacyLine')}</span></label>
+        </fieldset>
+
+        <!-- Step 4 -->
+        <fieldset class="step" data-step="4">
+          <legend><h2>Review and pay</h2></legend>
+          <dl class="review" id="review"></dl>
+          <div class="fee"><span>Fee</span><strong id="fee"></strong></div>
+          <p class="upi" aria-label="Payment methods">UPI · GPay · PhonePe · Paytm · Cards · Netbanking</p>
+          <p class="hint">When you confirm, we'll send your request and open WhatsApp so you have it in writing. If payment doesn't go through, you can come back and try again.</p>
+        </fieldset>
+
+        <p class="form-msg" role="alert" hidden></p>
+        <div class="nav-row">
+          <button type="button" class="btn btn--ghost" data-back hidden>Back</button>
+          <button type="button" class="btn btn--primary" data-next hidden>Continue</button>
+          <button type="submit" class="btn btn--primary" data-submit>Confirm and pay</button>
+        </div>
+      </form>
+      <div id="paid" class="card" hidden tabindex="-1">
+        <h2>Request sent. One last step.</h2>
+        <p class="lead" id="paid-msg"></p>
+        <div class="btn-row">
+          <a class="btn btn--primary" id="pay-link" href="#" rel="noopener" target="_blank">Pay securely</a>
+          <a class="btn btn--wa" id="wa-link" href="#" rel="noopener" target="_blank">Open WhatsApp</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script is:inline define:vars={{ cfg }}>
+  (function () {
+    var form = document.getElementById('book');
+    var steps = Array.from(form.querySelectorAll('.step'));
+    var dots = Array.from(document.querySelectorAll('.stepper li'));
+    var back = form.querySelector('[data-back]'), next = form.querySelector('[data-next]'), submit = form.querySelector('[data-submit]');
+    var msg = form.querySelector('.form-msg');
+    var cur = 0;
+    var q = new URLSearchParams(location.search);
+
+    // Prefill from links (?care=, ?doctor=, ?symptoms=) and the symptom check
+    var careQ = q.get('care');
+    if (careQ) { var r = form.querySelector('input[name=care][value="' + careQ + '"]'); if (r) r.checked = true; }
+    if (q.get('doctor')) document.getElementById('b-doctor').value = q.get('doctor');
+    var sym = q.get('symptoms');
+    if (!sym) { try { sym = sessionStorage.getItem('hv-symptoms'); } catch (e) {} }
+    (sym || '').split(',').forEach(function (id) { var c = form.querySelector('input[data-id="' + id + '"]'); if (c) c.checked = true; });
+
+    var d = new Date(); d.setDate(d.getDate() + 1);
+    var dateEl = document.getElementById('b-date');
+    dateEl.min = d.toISOString().slice(0, 10);
+    if (!dateEl.value) dateEl.value = dateEl.min;
+
+    function show(i, initial) {
+      cur = i;
+      steps.forEach(function (s, j) { s.hidden = j !== i; });
+      dots.forEach(function (li, j) { li.classList.toggle('is-on', j <= i); if (j === i) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current'); });
+      back.hidden = i === 0; next.hidden = i === steps.length - 1; submit.hidden = i !== steps.length - 1;
+      msg.hidden = true;
+      if (i === steps.length - 1) review();
+      if (initial) return;
+      var h = steps[i].querySelector('h2'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
+      form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    function valid(i) {
+      var bad = Array.from(steps[i].querySelectorAll('input,select,textarea')).find(function (el) { return !el.checkValidity(); });
+      if (bad) { bad.reportValidity(); return false; }
+      return true;
+    }
+    function data() {
+      var f = new FormData(form);
+      var c = cfg.care.find(function (x) { return x.id === f.get('care'); });
+      return { c: c, mode: f.get('mode'), date: f.get('date'), time: f.get('time'), name: f.get('name'), phone: f.get('phone'), age: f.get('age'), symptoms: f.getAll('symptoms'), notes: f.get('notes'), doctor: f.get('doctor') };
+    }
+    function fmtDate(s) { try { return new Date(s + 'T00:00').toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return s; } }
+    function review() {
+      var x = data();
+      var rows = [['Visit', x.c.name + ', ' + x.mode], ['Date and time', fmtDate(x.date) + ', ' + x.time], ['Name', x.name + ' (' + x.phone + ')']];
+      if (x.doctor) rows.splice(1, 0, ['Doctor', x.doctor]);
+      if (x.symptoms.length) rows.push(['Symptoms', x.symptoms.join(', ')]);
+      var dl = document.getElementById('review'); dl.innerHTML = '';
+      rows.forEach(function (r) { var dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = r[0]; dd.textContent = r[1]; dl.appendChild(dt); dl.appendChild(dd); });
+      document.getElementById('fee').textContent = '₹' + x.c.fee.toLocaleString('en-IN');
+      submit.textContent = x.c.pay ? 'Confirm and pay ₹' + x.c.fee.toLocaleString('en-IN') : 'Confirm booking request';
+    }
+    next.addEventListener('click', function () { if (valid(cur)) show(cur + 1); });
+    back.addEventListener('click', function () { show(cur - 1); });
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      for (var i = 0; i < steps.length; i++) { if (!valid(i)) { show(i); return; } }
+      var x = data();
+      var text = 'Hi Hervana, I would like to book: ' + x.c.name + ' (' + x.mode + ') on ' + fmtDate(x.date) + ' at ' + x.time + '.' + (x.doctor ? ' Doctor: ' + x.doctor + '.' : '') + ' Name: ' + x.name + ', ' + x.phone + '.' + (x.symptoms.length ? ' Symptoms: ' + x.symptoms.join(', ') + '.' : '');
+      var waUrl = 'https://wa.me/' + cfg.whatsapp + '?text=' + encodeURIComponent(text);
+      function done() {
+        form.hidden = true;
+        var p = document.getElementById('paid');
+        var pay = document.getElementById('pay-link');
+        document.getElementById('wa-link').href = waUrl;
+        if (x.c.pay) {
+          pay.href = x.c.pay; pay.textContent = 'Pay ₹' + x.c.fee.toLocaleString('en-IN') + ' by UPI or card';
+          document.getElementById('paid-msg').textContent = 'Pay now to hold your slot. We will confirm on WhatsApp within two working hours.';
+        } else {
+          pay.hidden = true;
+          document.getElementById('paid-msg').textContent = 'Tap below to send your request on WhatsApp. We will confirm your slot and share a UPI payment link.';
+        }
+        p.hidden = false; p.focus();
+      }
+      if (!cfg.key) { done(); return; }
+      msg.hidden = false; msg.textContent = 'Sending…';
+      fetch('https://api.web3forms.com/submit', { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } })
+        .then(function (r) { return r.json(); })
+        .then(function (j) { if (!j.success) throw new Error(); msg.hidden = true; done(); })
+        .catch(function () { msg.textContent = 'Sorry, that did not go through. Please try again, or book on WhatsApp.'; });
+    });
+
+    show(0, true);
+  })();
+</script>
+
+<style>
+  .book-wrap { max-width: 44rem; }
+  .book-section { padding-top: 2rem; }
+  .stepper { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; padding: 0; margin: 0 0 1.25rem; counter-reset: s; font-size: 0.85rem; font-weight: 600; color: var(--ink-soft); }
+  .stepper li { text-align: center; }
+  .stepper li::before { content: attr(data-dot); display: grid; place-items: center; width: 2rem; height: 2rem; margin: 0 auto 0.3rem; border-radius: 50%; border: 2px solid var(--ink-soft); background: var(--cream); }
+  .stepper li.is-on { color: var(--ink); }
+  .stepper li.is-on::before { background: var(--terracotta); border-color: var(--terracotta); color: var(--white); }
+  .step { border: 0; padding: 0; margin: 0; }
+  .step legend { padding: 0; margin-bottom: 1rem; }
+  .step legend h2 { font-size: 1.6rem; margin: 0; }
+  .step h2:focus { outline: none; }
+  .opts { display: grid; gap: 0.75rem; }
+  .opt { display: block; cursor: pointer; margin: 0; font-weight: 400; }
+  .opt input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .opt__body { display: grid; grid-template-columns: 1fr auto; gap: 0.1rem 1rem; padding: 1rem 1.1rem; border: 2px solid #b7c4cc; border-radius: var(--radius); background: var(--white); }
+  .opt__body span { color: var(--ink-soft); font-size: 0.95rem; grid-column: 1; }
+  .opt__body .opt__fee { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-weight: 700; color: var(--ink); font-size: 1.05rem; }
+  .opt input:checked + .opt__body { border-color: var(--terracotta); box-shadow: 0 0 0 3px rgba(168, 81, 47, 0.18); }
+  .opt input:focus-visible + .opt__body { outline: 3px solid var(--terracotta); outline-offset: 2px; }
+  .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 1.25rem; }
+  .opt--seg .opt__body { grid-template-columns: 1fr; }
+  .label-like { font-weight: 600; margin-bottom: 0.5rem; font-size: 1rem; }
+  .slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin-bottom: 0.75rem; }
+  .slot { margin: 0; font-weight: 600; }
+  .slot input, .chip-check input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .slot span { display: grid; place-items: center; min-height: 48px; border: 2px solid #b7c4cc; border-radius: 10px; background: var(--white); cursor: pointer; font-size: 0.95rem; }
+  .slot input:checked + span { background: var(--ink); color: var(--cream); border-color: var(--ink); }
+  .slot input:focus-visible + span, .chip-check input:focus-visible + span { outline: 3px solid var(--terracotta); outline-offset: 2px; }
+  .chip-check { margin: 0; font-weight: 500; }
+  .chip-check span { display: inline-flex; align-items: center; min-height: 44px; padding: 0.5rem 1rem; border-radius: 999px; border: 2px solid var(--ink); background: var(--white); cursor: pointer; font-size: 0.95rem; }
+  .chip-check input:checked + span { background: var(--ink); color: var(--cream); }
+  .chip-check input:checked + span::before { content: '✓ '; white-space: pre; }
+  .review { display: grid; grid-template-columns: auto 1fr; gap: 0.6rem 1rem; margin: 0 0 1.25rem; background: var(--blue-soft); padding: 1.25rem; border-radius: var(--radius); }
+  .review dt { font-weight: 700; }
+  .review dd { margin: 0; }
+  .fee { display: flex; justify-content: space-between; align-items: baseline; font-size: 1.2rem; border-top: 2px solid var(--blue); padding-top: 1rem; }
+  .fee strong { font-family: var(--font-head); font-size: 2rem; }
+  .upi { font-weight: 600; color: var(--leaf); font-size: 0.95rem; }
+  .nav-row { display: flex; justify-content: space-between; gap: 0.75rem; margin-top: 1.5rem; flex-wrap: wrap; }
+  .nav-row [data-next], .nav-row [data-submit] { margin-left: auto; }
+  #paid:focus { outline: none; }
+</style>
