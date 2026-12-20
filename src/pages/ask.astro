@@ -1,0 +1,97 @@
+---
+import Base from '../layouts/Base.astro';
+import Faq from '../components/Faq.astro';
+import { url, wa, telHref } from '../scripts/utils';
+import { site } from '../data/site';
+import { t } from '../i18n/ui';
+const topics = ['Symptoms', 'HRT and medicines', 'Periods', 'Sleep', 'Mood and mind', 'Food and weight', 'Exercise and the gym', 'Booking and prices', 'Events', 'Something else'];
+---
+<Base title="Ask us anything" description="Ask Hervana's menopause experts a question, anonymously if you like. We reply on WhatsApp or email within one working day." waMessage="Hi Hervana, I have a question.">
+  <section class="page-hero">
+    <div class="wrap">
+      <span class="eyebrow">Ask us</span>
+      <h1>No question is too small, or too awkward.</h1>
+      <p class="lead">Ask our team anything about perimenopause, menopause or Hervana. You can stay anonymous. A real person replies within one working day.</p>
+    </div>
+  </section>
+
+  <section class="section section--blue">
+    <div class="wrap split ask-split">
+      <form class="card" id="ask" novalidate>
+        <h2>Your question</h2>
+        <div class="field"><label for="a-topic">Topic</label><select id="a-topic" name="topic">{topics.map((x) => <option>{x}</option>)}</select></div>
+        <div class="field"><label for="a-q">Question</label><textarea id="a-q" name="question" rows="5" required minlength="5" placeholder="For example: I'm 46 and my periods are all over the place. Is this perimenopause?"></textarea></div>
+        <label class="check field"><input type="checkbox" name="anonymous" id="a-anon" /><span>Ask anonymously. We may answer it publicly (without your name) in our FAQ or a talk.</span></label>
+        <div id="a-contact">
+          <div class="field"><label for="a-name">Your name</label><input id="a-name" name="name" autocomplete="given-name" /></div>
+          <div class="field"><label for="a-reply">Reply to me by</label><select id="a-reply" name="reply_by"><option>WhatsApp</option><option>Email</option><option>Phone call</option></select></div>
+          <div class="field"><label for="a-contact-in">Mobile or email</label><input id="a-contact-in" name="contact" autocomplete="tel" /></div>
+        </div>
+        <p class="hint">{t('privacyLine')} This is not for emergencies: call 112.</p>
+        <button class="btn btn--primary" type="submit">Send my question</button>
+        <p class="form-msg" role="status" hidden></p>
+      </form>
+      <div>
+        <div class="card" id="ask-done" hidden tabindex="-1">
+          <h2>Thank you. We've got it.</h2>
+          <p id="ask-done-msg">We'll reply within one working day.</p>
+        </div>
+        <h2>Prefer to talk?</h2>
+        <div class="btn-row" style="margin-top:0">
+          <a class="btn btn--wa" href={wa('Hi Hervana, I have a question.')} rel="noopener" target="_blank">{t('whatsapp')}</a>
+          <a class="btn btn--ghost" href={telHref}>{t('call')} {site.phone}</a>
+        </div>
+        <p style="margin-top:1.5rem">Or bring it to a free <a href={url('/events')}>Pull up a chair circle</a>, where a doctor answers questions every month.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap" style="max-width:48rem">
+      <h2>Questions women often ask</h2>
+      <Faq />
+      <p>More answers in our <a href={url('/symptoms')}>symptom guides</a>.</p>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { save, waLink, currentUser } from '../scripts/backend';
+  const form = document.getElementById('ask') as HTMLFormElement;
+  const anon = document.getElementById('a-anon') as HTMLInputElement;
+  const contact = document.getElementById('a-contact') as HTMLElement;
+  anon.addEventListener('change', () => { contact.hidden = anon.checked; });
+  currentUser().then((u) => {
+    if (!u) return;
+    (document.getElementById('a-name') as HTMLInputElement).value = u.user_metadata?.name || '';
+    (document.getElementById('a-contact-in') as HTMLInputElement).value = u.user_metadata?.phone || u.email || '';
+  });
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!form.reportValidity()) return;
+    const d = new FormData(form);
+    const isAnon = anon.checked;
+    if (!isAnon && !String(d.get('contact') || '').trim()) {
+      const c = document.getElementById('a-contact-in') as HTMLInputElement;
+      c.setCustomValidity('Add a mobile or email so we can reply, or tick "Ask anonymously".'); c.reportValidity(); c.setCustomValidity(''); return;
+    }
+    const rec = { topic: d.get('topic'), question: d.get('question'), anonymous: isAnon, name: isAnon ? null : d.get('name'), contact: isAnon ? null : d.get('contact'), reply_by: isAnon ? null : d.get('reply_by') };
+    const msg = form.querySelector('.form-msg') as HTMLElement;
+    msg.hidden = false; msg.textContent = 'Sending…';
+    const ok = await save('questions', rec, `New question: ${rec.topic}`);
+    if (!ok) {
+      window.open(waLink(`Hi Hervana, I have a question about ${rec.topic}: ${rec.question}`), '_blank', 'noopener');
+    }
+    form.hidden = true;
+    const done = document.getElementById('ask-done')!;
+    document.getElementById('ask-done-msg')!.textContent = ok
+      ? (isAnon ? 'Anonymous questions are answered in our FAQ and at monthly circles.' : 'We will reply within one working day.')
+      : 'We opened WhatsApp so you can send it to us directly.';
+    done.hidden = false; done.focus();
+  });
+</script>
+<style>
+  .ask-split { align-items: start; }
+  #ask-done { margin-bottom: 2rem; }
+  #ask-done:focus { outline: none; }
+</style>

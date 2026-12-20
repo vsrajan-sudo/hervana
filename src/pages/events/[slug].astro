@@ -1,0 +1,138 @@
+---
+import Base from '../../layouts/Base.astro';
+import EventCard from '../../components/EventCard.astro';
+import Img from '../../components/Img.astro';
+import { events, upcoming, fmtEvent, startDate, endDate, type HvEvent } from '../../data/events';
+import { url, rupees } from '../../scripts/utils';
+import { t } from '../../i18n/ui';
+
+export function getStaticPaths() {
+  return events.map((e) => ({ params: { slug: e.slug }, props: { e } }));
+}
+const { e } = Astro.props as { e: HvEvent };
+const f = fmtEvent(e);
+const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
+const others = upcoming.filter((x) => x.slug !== e.slug).slice(0, 3);
+const gcal = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(e.title + ' (Hervana)')}&dates=${startDate(e).toISOString().replace(/[-:]|\.\d{3}/g, '')}/${endDate(e).toISOString().replace(/[-:]|\.\d{3}/g, '')}&location=${encodeURIComponent(e.venue)}&details=${encodeURIComponent(e.summary + '\n' + pageUrl)}`;
+const share = `https://wa.me/?text=${encodeURIComponent(`${e.title}, ${f.long} at ${f.time}. ${e.price ? rupees(e.price) : 'Free'}. Sign up: ${pageUrl}`)}`;
+const schema = {
+  '@context': 'https://schema.org', '@type': 'Event', name: e.title, description: e.summary,
+  startDate: startDate(e).toISOString(), endDate: endDate(e).toISOString(),
+  eventAttendanceMode: e.online ? 'https://schema.org/MixedEventAttendanceMode' : 'https://schema.org/OfflineEventAttendanceMode',
+  eventStatus: 'https://schema.org/EventScheduled',
+  location: { '@type': 'Place', name: e.venue, address: 'Bengaluru, Karnataka, India' },
+  organizer: { '@type': 'Organization', name: 'Hervana', url: new URL(url('/'), Astro.site).href },
+  offers: { '@type': 'Offer', price: e.price, priceCurrency: 'INR', availability: 'https://schema.org/InStock', url: pageUrl },
+};
+const cfg = { slug: e.slug, title: e.title, when: `${f.long}, ${f.time}`, price: e.price };
+---
+<Base title={e.title} description={`${f.long}, ${f.time} · ${e.venue}. ${e.summary}`} schema={schema} waMessage={`Hi Hervana, I have a question about "${e.title}".`}>
+  <section class="page-hero">
+    <div class="wrap split">
+      <div>
+        <nav class="crumbs" aria-label="Breadcrumb"><a href={url('/events')}>Events</a> / <span>{e.type}</span></nav>
+        <h1>{e.title}</h1>
+        <ul class="facts">
+          <li><strong>When:</strong> {f.long}, {f.time} ({e.durationMins} min)</li>
+          <li><strong>Where:</strong> {e.venue}</li>
+          <li><strong>Cost:</strong> {e.price ? rupees(e.price) : 'Free'}</li>
+          {e.host && <li><strong>Host:</strong> {e.host}</li>}
+          <li><strong>Seats:</strong> {e.seats}<span data-seats-left></span></li>
+        </ul>
+        {e.details.map((p) => <p>{p}</p>)}
+        <div class="btn-row">
+          <a class="btn btn--primary" href="#register">Sign me up</a>
+          <a class="btn btn--ghost" href={url(`/events/${e.slug}.ics`)} download>Add to calendar</a>
+          <a class="btn btn--ghost" href={gcal} rel="noopener" target="_blank">Google Calendar</a>
+          <a class="btn btn--wa" href={share} rel="noopener" target="_blank">Share on WhatsApp</a>
+        </div>
+      </div>
+      <Img src={e.image} alt={e.title} ph={`event photo: ${e.type.toLowerCase()}`} />
+    </div>
+  </section>
+
+  <section class="section section--blue" id="register">
+    <div class="wrap reg-wrap">
+      <form class="card" id="reg" data-cfg={JSON.stringify(cfg)} novalidate>
+        <h2>Sign up</h2>
+        <p class="hint" data-signed-in hidden>Signed in. This sign-up will appear in <a href={url('/account')}>My account</a>.</p>
+        <p class="hint" data-signed-out hidden>Have an account? <a href={url(`/account?next=/events/${e.slug}`)}>Sign in</a> to keep track of your events.</p>
+        <div class="field"><label for="r-name">Your name</label><input id="r-name" name="name" autocomplete="name" required /></div>
+        <div class="field"><label for="r-phone">Mobile (WhatsApp)</label><input id="r-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" pattern="[0-9 +\-]{10,15}" required /></div>
+        <div class="field"><label for="r-email">Email <span class="hint">(optional, for reminders)</span></label><input id="r-email" name="email" type="email" autocomplete="email" /></div>
+        <div class="field"><label for="r-seats">Seats</label><select id="r-seats" name="seats"><option>1</option><option>2</option><option>3</option></select></div>
+        <div class="field"><label for="r-q">A question for the host? <span class="hint">(optional, we won't share your name)</span></label><textarea id="r-q" name="question" rows="2"></textarea></div>
+        <label class="check field"><input type="checkbox" name="consent" required /><span>Hervana may message me about this event. {t('privacyLine')}</span></label>
+        <button class="btn btn--primary" type="submit">{e.price ? `Sign up (${rupees(e.price)})` : 'Sign me up, free'}</button>
+        <p class="form-msg" role="status" hidden></p>
+      </form>
+      <div class="card" id="reg-done" hidden tabindex="-1">
+        <h2>You're in. See you there.</h2>
+        <p class="lead">We'll send the details and a reminder on WhatsApp.{e.price ? ' We will also share a UPI link to pay.' : ''}</p>
+        <div class="btn-row">
+          <a class="btn btn--ghost" href={url(`/events/${e.slug}.ics`)} download>Add to calendar</a>
+          <a class="btn btn--wa" id="reg-wa" href="#" rel="noopener" target="_blank">Confirm on WhatsApp</a>
+          <a class="btn btn--wa" href={share} rel="noopener" target="_blank">Invite a friend</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {others.length > 0 && (
+    <section class="section">
+      <div class="wrap">
+        <h2>More events</h2>
+        <div class="grid grid--3" data-events-list data-max="3">{others.map((o) => <EventCard e={o} />)}</div>
+      </div>
+    </section>
+  )}
+</Base>
+
+<script>
+  import { save, currentUser, db, waLink } from '../../scripts/backend';
+  const form = document.getElementById('reg') as HTMLFormElement;
+  const cfg = JSON.parse(form.dataset.cfg!);
+  const msg = form.querySelector('.form-msg') as HTMLElement;
+
+  (async () => {
+    const c = db();
+    if (!c) return;
+    const user = await currentUser();
+    (form.querySelector(user ? '[data-signed-in]' : '[data-signed-out]') as HTMLElement).hidden = false;
+    if (user) {
+      const m = user.user_metadata || {};
+      (form.elements.namedItem('name') as HTMLInputElement).value ||= m.name || '';
+      (form.elements.namedItem('phone') as HTMLInputElement).value ||= m.phone || '';
+      (form.elements.namedItem('email') as HTMLInputElement).value ||= user.email || '';
+    }
+    const { data } = await c.from('event_seat_counts').select('taken').eq('event_slug', cfg.slug).maybeSingle();
+    if (data) {
+      const total = Number(document.querySelector('.facts')?.textContent?.match(/Seats:\s*(\d+)/)?.[1] || 0);
+      const left = Math.max(0, total - data.taken);
+      const el = document.querySelector('[data-seats-left]') as HTMLElement;
+      el.textContent = left ? ` (${left} left)` : ' (full: join the waitlist below)';
+    }
+  })();
+
+  form.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    if (!form.reportValidity()) return;
+    const d = new FormData(form);
+    const rec = { event_slug: cfg.slug, event_title: cfg.title, event_start: cfg.when, name: d.get('name'), phone: d.get('phone'), email: d.get('email') || null, seats: Number(d.get('seats')), question: d.get('question') || null };
+    const text = `Hi Hervana, please sign me up for "${cfg.title}" (${cfg.when}). Name: ${rec.name}, ${rec.phone}. Seats: ${rec.seats}.`;
+    msg.hidden = false; msg.textContent = 'Signing you up…';
+    const ok = await save('event_registrations', rec, `Event sign-up: ${cfg.title}`);
+    if (!ok) { window.open(waLink(text), '_blank', 'noopener'); }
+    (document.getElementById('reg-wa') as HTMLAnchorElement).href = waLink(text);
+    form.hidden = true;
+    const done = document.getElementById('reg-done')!;
+    done.hidden = false; done.focus();
+  });
+</script>
+<style>
+  .crumbs { font-size: 0.95rem; margin-bottom: 1rem; color: var(--ink-soft); }
+  .facts { list-style: none; padding: 0; margin: 0 0 1.25rem; }
+  .facts li { margin-bottom: 0.35rem; }
+  .reg-wrap { max-width: 40rem; }
+  #reg-done:focus { outline: none; }
+</style>

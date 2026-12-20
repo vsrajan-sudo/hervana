@@ -1,0 +1,15 @@
+<script is:inline>
+  // Hide events that have already ended, so the static site stays current.
+  (function () {
+    var now = Date.now();
+    document.querySelectorAll('[data-event]').forEach(function (el) {
+      if (new Date(el.dataset.end).getTime() < now) el.hidden = true;
+    });
+    document.querySelectorAll('[data-events-list]').forEach(function (list) {
+      var max = +(list.dataset.max || 99), shown = 0;
+      list.querySelectorAll('[data-event]').forEach(function (el) { if (!el.hidden) { shown++; if (shown > max) el.hidden = true; } });
+      var empty = list.parentElement.querySelector('[data-events-empty]');
+      if (empty) empty.hidden = shown > 0;
+    });
+  })();
+</script>

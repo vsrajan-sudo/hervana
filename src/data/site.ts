@@ -50,6 +50,17 @@ export const site = {
    */
   web3formsKey: '', // PLACEHOLDER add your Web3Forms access key
 
+  /**
+   * Accounts and saved bookings use Supabase (free tier).
+   * Setup steps are in README.md > "Turn on accounts". Paste the
+   * Project URL and the public "anon" key here. Until then, the site
+   * works without accounts and sends bookings by email/WhatsApp.
+   */
+  supabase: {
+    url: '', // PLACEHOLDER e.g. https://abcd1234.supabase.co
+    anonKey: '', // PLACEHOLDER public anon key (safe to publish)
+  },
+
   /** Payment links (Razorpay or Cashfree). These accept UPI, cards, netbanking. */
   payments: {
     consult: '', // PLACEHOLDER e.g. https://rzp.io/l/hervana-consult
@@ -163,7 +174,7 @@ export const founders = [
   {
     name: 'Pavithra',
     role: 'Founder',
-    image: '', // PLACEHOLDER add /images/pavithra.jpg (B&W portrait)
+    image: '/images/pavithra.jpg', // from the draft design; replace with a higher-resolution original
     story: [
       'Pavithra spent over ten years as a Chartered Accountant, then eleven more helping build Fast&Up, in India and abroad, getting people moving and cheering them on.',
       'Then perimenopause arrived, and she found herself with questions nobody would answer. Just silence, and a feeling of being on her own.',
@@ -174,7 +185,7 @@ export const founders = [
   {
     name: 'Jhumur',
     role: 'Founding Partner',
-    image: '', // PLACEHOLDER
+    image: '/images/jhumur.jpg', // from the draft design
     story: [
       'Jhumur spent fifteen years in banking, then moved into global banking consulting. Then she found the gym, and found herself a little more too.',
       'Strength training and nutrition made her feel stronger, calmer and happier. Not because of how she looked, but because of how she felt.',
@@ -184,7 +195,7 @@ export const founders = [
   {
     name: 'Vivek',
     role: 'Founding Partner & Chief Creative Officer',
-    image: '', // PLACEHOLDER
+    image: '/images/vivek.jpg', // from the draft design
     story: [
       'Vivek and Pavithra have been friends since school.',
       'He has worked in advertising for 30 years, including time as a Creative Director at Ogilvy & Mather Mumbai, and has been directing commercials for 18 years.',
@@ -275,11 +286,11 @@ export const banners = [
 ];
 
 export const nav = [
+  { href: '/events', label: 'Events' },
   { href: '/our-story', label: 'Our story' },
   { href: '/care', label: 'Care & programs' },
   { href: '/gym', label: 'The gym' },
-  { href: '/experts', label: 'Our experts' },
   { href: '/symptoms', label: 'Symptoms' },
   { href: '/community', label: 'The Chair' },
-  { href: '/visit', label: 'Visit us' },
+  { href: '/ask', label: 'Ask us' },
 ];

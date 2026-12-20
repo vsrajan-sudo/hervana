@@ -8,7 +8,9 @@ import Testimonials from '../components/Testimonials.astro';
 import Faq from '../components/Faq.astro';
 import LeadForm from '../components/LeadForm.astro';
 import CtaBand from '../components/CtaBand.astro';
+import EventCard from '../components/EventCard.astro';
 import { services, faqs, founders } from '../data/site';
+import { upcoming } from '../data/events';
 import { url, wa, rupees } from '../scripts/utils';
 import { t } from '../i18n/ui';
 
@@ -35,8 +37,23 @@ const pavithra = founders[0];
           <li>Women-only</li><li>45-minute first visits</li><li>Bengaluru centre + online</li>
         </ul>
       </div>
-      <Img alt="Indian women in their forties and fifties laughing together at Hervana" ph="warm colour photo, Indian women 40-55 laughing together (hero)" shape="portrait" eager />
+      <aside class="card whatson" aria-labelledby="whatson-h">
+        <div class="whatson__head">
+          <h2 id="whatson-h">What's on</h2>
+          <a href={url('/events')}>All events →</a>
+        </div>
+        <div data-events-list data-max="3">
+          {upcoming.map((e) => <EventCard e={e} compact />)}
+        </div>
+        <p data-events-empty hidden>New events coming soon. <a href={wa('Hi Hervana, please send me new events on WhatsApp.')}>Get them on WhatsApp</a>.</p>
+        <a class="btn btn--primary whatson__btn" href={url('/events')}>Sign up for an event</a>
+      </aside>
     </div>
+  </section>
+
+  <!-- Brand band: photo from the founder's draft design -->
+  <section class="band" aria-label="share heal enjoy">
+    <img src={url('/images/share-heal-enjoy.jpg')} alt="Two women laughing together, with the words share, heal, enjoy" loading="lazy" decoding="async" width="1600" height="858" />
   </section>
 
   <!-- 4. Manifesto -->
@@ -150,8 +167,13 @@ const pavithra = founders[0];
         <span class="eyebrow">The Chair</span>
         <h2>Circles, talks and walks with women who get it.</h2>
         <p class="lead">Free monthly Pull up a chair circles, at the centre and online. Plus one honest letter a month. No spam, ever.</p>
-        <p><strong>Next circle:</strong> Saturday, 16 January, 11 am, Indiranagar and on Zoom. <span class="hint">(PLACEHOLDER date)</span></p>
-        <a class="btn btn--wa" href={wa('Hi Hervana, please add me to the Pull up a chair WhatsApp circle.')} rel="noopener" target="_blank">Join our WhatsApp circle</a>
+        <div data-events-list data-max="2" class="mini-events">
+          {upcoming.filter((e) => e.type === 'Circle' || e.type === 'Walk').map((e) => <EventCard e={e} compact />)}
+        </div>
+        <div class="btn-row">
+          <a class="btn btn--primary" href={url('/events')}>See all events</a>
+          <a class="btn btn--wa" href={wa('Hi Hervana, please add me to the Pull up a chair WhatsApp circle.')} rel="noopener" target="_blank">Join our WhatsApp circle</a>
+        </div>
       </div>
       <div class="card">
         <h3>Join the founding members list</h3>
@@ -178,6 +200,14 @@ const pavithra = founders[0];
   .hero__grid { display: grid; gap: 2rem; align-items: center; }
   @media (min-width: 900px) { .hero__grid { grid-template-columns: 1.15fr 0.85fr; gap: 3.5rem; } }
   .hero h1 { max-width: 14ch; }
+  .whatson { padding: 1.25rem 1.5rem 1.5rem; }
+  .whatson__head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+  .whatson__head h2 { font-size: 1.5rem; margin: 0; }
+  .whatson__head a { font-weight: 600; font-size: 0.95rem; }
+  .whatson__btn { width: 100%; margin-top: 1rem; }
+  .band { position: relative; margin: 0; }
+  .band img { width: 100%; height: auto; max-height: 640px; object-fit: cover; }
+  .mini-events { margin: 1rem 0 0.5rem; }
   .trust { list-style: none; padding: 0; margin: 1.75rem 0 0; display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; font-size: 0.95rem; font-weight: 600; color: var(--leaf); }
   .trust li::before { content: '●'; margin-right: 0.45rem; font-size: 0.6rem; vertical-align: middle; color: var(--terracotta); }
   .manifesto__big { font-family: var(--font-head); font-size: clamp(1.6rem, 5vw, 2.6rem); line-height: 1.25; max-width: 26ch; margin-bottom: 0.4em; }

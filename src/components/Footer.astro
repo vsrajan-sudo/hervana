@@ -40,6 +40,10 @@ const year = new Date().getFullYear();
         <h2 class="ftr__h">Explore</h2>
         <ul class="ftr__list">
           {nav.map((n) => <li><a href={url(n.href)}>{n.label}</a></li>)}
+          <li><a href={url('/experts')}>Our experts</a></li>
+          <li><a href={url('/visit')}>Visit us</a></li>
+          <li><a href={url('/partner')}>Partner with us</a></li>
+          <li><a href={url('/account')}>My account</a></li>
           <li><a href={url('/book')}>{t('book')}</a></li>
         </ul>
       </div>

@@ -26,6 +26,11 @@ Most items go into `src/data/site.ts`; photos go into `public/images/`.
 - [ ] Gym membership: price, class times, trial terms
 - [ ] Cancellation and refund policy
 
+**Accounts and events**
+- [ ] Free Supabase project set up (steps in README, about 15 minutes)
+- [ ] Who at Hervana checks new bookings, sign-ups and questions each day
+- [ ] Real event calendar for the first 2 to 3 months
+
 **Payments and forms**
 - [ ] Razorpay or Cashfree account and payment links (consult, Reset, gym, gift)
 - [ ] Web3Forms access key (free, 2 minutes at web3forms.com)
@@ -36,6 +41,12 @@ Most items go into `src/data/site.ts`; photos go into `public/images/`.
 - [ ] Each symptom guide reviewed and signed off by a Hervana doctor
 
 ## Photos
+
+Already on the site, taken from the draft design screens:
+- Founder portraits (Pavithra, Jhumur, Vivek). They are small crops from the screenshots: send the original photo files for sharper images. Consider a different photo of Vivek: the current one shows him smoking, which sits awkwardly on a health site.
+- The black-and-white "share heal enjoy" photo of two women laughing. Please confirm Hervana has the rights to use it (it looks like a stock or archive photo). A photo of Indian women would also connect better with the audience.
+
+Still needed:
 
 - [ ] Hero: Indian women aged 40 to 55 laughing together, warm colour, natural light
 - [ ] Founder portraits: Pavithra, Jhumur, Vivek (B&W, as in the draft)

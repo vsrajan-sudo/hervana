@@ -4,13 +4,10 @@ import Img from '../components/Img.astro';
 import Chair from '../components/Chair.astro';
 import LeadForm from '../components/LeadForm.astro';
 import CtaBand from '../components/CtaBand.astro';
-import { wa } from '../scripts/utils';
-const events = [
-  // PLACEHOLDER events
-  { date: 'Sat 16 Jan', title: 'Pull up a chair circle', where: 'Hervana centre + Zoom', note: 'Free. Chai, honest talk, no experts lecturing.' },
-  { date: 'Sun 24 Jan', title: 'Cubbon Park morning walk', where: 'Cubbon Park, 7 am', note: 'Free. Walk, talk, filter coffee after.' },
-  { date: 'Thu 4 Feb', title: '“What’s happening to Amma?” family evening', where: 'Hervana centre', note: 'For husbands, daughters and sons. Free with the Reset.' },
-];
+import { wa, url } from '../scripts/utils';
+import EventCard from '../components/EventCard.astro';
+import { upcoming } from '../data/events';
+
 ---
 <Base title="The Chair: community" description="The Chair is Hervana's community for women in perimenopause and menopause: free monthly circles in Bengaluru and online, walks, talks and a WhatsApp group." waMessage="Hi Hervana, please add me to the Pull up a chair WhatsApp circle.">
   <section class="page-hero">
@@ -30,16 +27,10 @@ const events = [
   <section class="section section--blue">
     <div class="wrap">
       <h2>Coming up</h2>
-      <div class="grid grid--3">
-        {events.map((e) => (
-          <article class="card">
-            <p class="ev__date">{e.date}</p>
-            <h3>{e.title}</h3>
-            <p><strong>{e.where}</strong></p>
-            <p>{e.note}</p>
-          </article>
-        ))}
+      <div class="grid grid--3" data-events-list data-max="3">
+        {upcoming.map((e) => <EventCard e={e} />)}
       </div>
+      <div class="btn-row"><a class="btn btn--primary" href={url('/events')}>See all events</a></div>
       <p class="hint" style="margin-top:1rem">PLACEHOLDER events and dates.</p>
     </div>
   </section>
@@ -68,6 +59,5 @@ const events = [
   <CtaBand title="Share your story." text="If you've ever been told “it's normal”, we'd love to hear from you." waMessage="Hi Hervana, I'd like to share my story." />
 </Base>
 <style>
-  .ev__date { font-family: var(--font-head); font-size: 1.3rem; color: var(--terracotta-dark); margin-bottom: 0.25rem; }
   .big-chair { color: var(--terracotta); margin-bottom: 1rem; }
 </style>

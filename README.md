@@ -20,7 +20,11 @@ Built with [Astro](https://astro.build) as a static site: fast on 4G, mobile-fir
 | Symptoms | `/symptoms` + 6 guides | Free symptom check and SEO guides (hot flushes, sleep, mood, joints, periods, brain fog) |
 | The Chair | `/community` | Circles, events, video series, newsletter |
 | Visit us | `/visit` | Address, hours, map, contact, FAQs |
+| Events | `/events` + one page per event | Upcoming circles, talks, walks; sign-up form, add to calendar, share on WhatsApp |
 | Book | `/book` | 4-step booking: care, when, about you, review and pay |
+| My account | `/account` | Sign up / sign in; see and cancel appointments and event sign-ups; edit details |
+| Ask us | `/ask` | Ask a question, anonymously if preferred |
+| Partner with us | `/partner` | Employers, apartment talks, clinicians, brands and media |
 | Privacy, Terms, Thank you, 404 | | Supporting pages |
 
 **India-first features**
@@ -45,6 +49,8 @@ Almost everything lives in **one file: `src/data/site.ts`**.
 | Prices, programs, services | `services`, `programs` |
 | Doctors, founders, testimonials, FAQs | `doctors`, `founders`, `testimonials`, `faqs` |
 | Festival banners | `banners` (dates are `YYYY-MM-DD`) |
+| Events | `src/data/events.ts` (past events hide automatically) |
+| Accounts database | `supabase` in `site.ts`, tables in `supabase/schema.sql` |
 | Form email delivery | `web3formsKey` |
 | Payment links | `payments` |
 | Symptom guides | `src/data/symptom-guides.ts` |
@@ -96,6 +102,26 @@ Every push to `main` redeploys automatically on either option.
 
 ---
 
+## Add or change an event
+
+1. On GitHub, open `src/data/events.ts` and click the pencil icon.
+2. Copy an existing event block, change the title, date (`'2027-03-08T11:00'`, India time), venue, price and text.
+3. Click **Commit changes**. The site updates in about two minutes. The homepage "What's on" box shows the next three.
+
+## Turn on accounts (Supabase, free)
+
+Accounts let women sign up, book, and see or cancel their appointments and event sign-ups. Until this is set up, everything still works and requests arrive by email (Web3Forms) or WhatsApp.
+
+1. Create a free project at [supabase.com](https://supabase.com) (choose the **Mumbai** region).
+2. Open **SQL Editor > New query**, paste the whole of `supabase/schema.sql`, and click **Run**.
+3. Go to **Authentication > URL Configuration**. Set **Site URL** to the live site (for example `https://hervana.in`) and add `https://hervana.in/account` (and the github.io address if used) under **Redirect URLs**.
+4. Go to **Project Settings > API** and copy the **Project URL** and the **anon public** key into `supabase` in `src/data/site.ts`. The anon key is designed to be public; the database rules in `schema.sql` keep each woman's data private.
+5. Push. The "Sign in" link, account dashboard, saved bookings and event seat counts switch on.
+
+**Seeing bookings:** in Supabase, open **Table Editor** > `bookings`, `event_registrations`, `questions` or `enquiries`. Staff can change a booking's `status` to `confirmed`, `paid`, `completed` or `cancelled`, and the woman sees it in her account.
+
+**Emails:** Supabase's built-in email is fine for testing but limited to a few emails an hour. Before launch, connect a free email sender (for example Resend or Brevo) under **Authentication > Emails > SMTP**, and edit the email templates to say Hervana.
+
 ## Turn on forms and payments
 
 **Forms (Web3Forms, free):**
@@ -128,11 +154,14 @@ hervana/
 │   ├── components/                Header, Footer, SymptomCheck, LeadForm, ...
 │   ├── data/site.ts               ALL editable settings and content
 │   ├── data/symptom-guides.ts     symptom guide pages
+│   ├── data/events.ts             events (edit to announce new ones)
+│   ├── scripts/backend.ts         saves bookings, sign-ups, questions
 │   ├── i18n/ui.ts                 interface text (English now, Kannada/Hindi later)
 │   ├── layouts/Base.astro         page shell, SEO tags, schema
 │   ├── pages/                     one file per page
 │   ├── scripts/utils.ts           link and WhatsApp helpers
 │   └── styles/global.css          colours, fonts, layout
+├── supabase/schema.sql            database tables and privacy rules
 ├── CONTENT-CHECKLIST.md           what we need from the founder
 └── astro.config.mjs
 ```

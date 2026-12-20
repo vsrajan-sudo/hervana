@@ -22,6 +22,10 @@ const path = Astro.url.pathname.replace(import.meta.env.BASE_URL.replace(/\/$/, 
       </div>
     </nav>
     <div class="hdr__act">
+      <a class="hdr__acc" href={url('/account')} aria-label="My account">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
+        <span class="hdr__acc-txt">Sign in</span>
+      </a>
       <a class="btn btn--primary hdr__book" href={url('/book')}>{t('book')}</a>
       <button class="burger" type="button" aria-expanded="false" aria-controls="site-nav">
         <span class="visually-hidden">{t('menu')}</span><span class="burger__bars" aria-hidden="true"></span>
@@ -49,7 +53,10 @@ const path = Astro.url.pathname.replace(import.meta.env.BASE_URL.replace(/\/$/, 
   .logo__her { color: var(--terracotta); }
   .logo__vana { color: var(--ink-soft); }
   .hdr__act { display: flex; align-items: center; gap: 0.5rem; }
-  .hdr__book { min-height: 44px; padding: 0.5rem 1.1rem; font-size: 0.95rem; }
+  .hdr__book { white-space: nowrap; min-height: 44px; padding: 0.5rem 1.1rem; font-size: 0.95rem; }
+  .hdr__acc { white-space: nowrap; display: inline-flex; align-items: center; gap: 0.35rem; min-width: 44px; min-height: 44px; justify-content: center; color: var(--ink); text-decoration: none; font-size: 0.95rem; font-weight: 600; }
+  .hdr__acc-txt { display: none; }
+  @media (min-width: 1200px) { .hdr__acc-txt { display: inline; } }
   .burger { width: 48px; height: 48px; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
   .burger__bars, .burger__bars::before, .burger__bars::after { display: block; width: 24px; height: 2px; background: var(--ink); position: relative; transition: transform 0.2s; }
   .burger__bars::before, .burger__bars::after { content: ''; position: absolute; left: 0; }
@@ -66,10 +73,10 @@ const path = Astro.url.pathname.replace(import.meta.env.BASE_URL.replace(/\/$/, 
   .lang { color: var(--ink-soft); }
   .lang small { font-size: 0.7rem; }
   .lang--on { font-weight: 700; color: var(--ink); }
-  @media (min-width: 1080px) {
+  @media (min-width: 1200px) {
     .burger { display: none; }
     .hdr__nav { position: static; display: flex !important; align-items: center; gap: 1.5rem; padding: 0; background: none; overflow: visible; }
-    .hdr__nav ul { display: flex; gap: 1.25rem; }
+    .hdr__nav ul { display: flex; gap: 1.1rem; white-space: nowrap; }
     .hdr__nav li a { font-family: var(--font-body); font-size: 0.98rem; border: 0; padding: 0.5rem 0; }
     .langs { margin: 0; font-size: 0.85rem; gap: 0.6rem; }
     .lang small { display: none; }

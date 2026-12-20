@@ -1,0 +1,50 @@
+---
+import Base from '../../layouts/Base.astro';
+import EventCard from '../../components/EventCard.astro';
+import LeadForm from '../../components/LeadForm.astro';
+import { upcoming, startDate, endDate } from '../../data/events';
+import { url, wa } from '../../scripts/utils';
+const schema = upcoming.map((e) => ({
+  '@context': 'https://schema.org', '@type': 'Event', name: e.title, description: e.summary,
+  startDate: startDate(e).toISOString(), endDate: endDate(e).toISOString(),
+  eventAttendanceMode: e.online ? 'https://schema.org/MixedEventAttendanceMode' : 'https://schema.org/OfflineEventAttendanceMode',
+  eventStatus: 'https://schema.org/EventScheduled',
+  location: { '@type': 'Place', name: e.venue, address: 'Bengaluru, Karnataka, India' },
+  organizer: { '@type': 'Organization', name: 'Hervana', url: new URL(url('/'), Astro.site).href },
+  offers: { '@type': 'Offer', price: e.price, priceCurrency: 'INR', availability: 'https://schema.org/InStock', url: new URL(url(`/events/${e.slug}`), Astro.site).href },
+}));
+---
+<Base title="Events: menopause circles, talks and walks in Bengaluru" description="Upcoming Hervana events in Bengaluru and online: free Pull up a chair circles, expert talks on HRT and menopause, walks, open gym classes and family evenings." schema={schema}>
+  <section class="page-hero">
+    <div class="wrap">
+      <span class="eyebrow">Events</span>
+      <h1>Come as you are. Leave a little lighter.</h1>
+      <p class="lead">Circles, talks, walks and open classes in Bengaluru and online. Most are free. Sign up in a minute.</p>
+      <div class="btn-row">
+        <a class="btn btn--wa" href={wa('Hi Hervana, please send me new events on WhatsApp.')} rel="noopener" target="_blank">Get new events on WhatsApp</a>
+      </div>
+    </div>
+  </section>
+  <section class="section section--blue">
+    <div class="wrap">
+      <div class="grid ev-grid" data-events-list>
+        {upcoming.map((e) => <EventCard e={e} />)}
+      </div>
+      <p class="card" data-events-empty hidden>No events announced right now. Join the WhatsApp list and you'll hear first.</p>
+      <p class="hint" style="margin-top:1rem">PLACEHOLDER events.</p>
+    </div>
+  </section>
+  <section class="section">
+    <div class="wrap split">
+      <div>
+        <h2>Want to host Hervana?</h2>
+        <p class="lead">We run free talks for apartment associations, offices, clubs and colleges across Bengaluru.</p>
+        <a class="btn btn--ghost" href={url('/partner')}>Invite us to speak</a>
+      </div>
+      <div class="card"><h3>Never miss an event</h3><LeadForm id="events-lead" source="Events page" button="Keep me posted" interest="Community circles" /></div>
+    </div>
+  </section>
+</Base>
+<style>
+  @media (min-width: 760px) { .ev-grid { grid-template-columns: 1fr 1fr; } }
+</style>

@@ -1,0 +1,52 @@
+---
+import Base from '../layouts/Base.astro';
+import { wa } from '../scripts/utils';
+const kinds = [
+  { id: 'Workplace', title: 'Employers', body: 'Menopause talks, confidential consults and manager training for your team.' },
+  { id: 'Talk', title: 'Apartments, clubs and colleges', body: 'A free 45-minute talk for your residents or members.' },
+  { id: 'Clinician', title: 'Doctors and therapists', body: 'Refer patients, or join our team of OB GYNs, nutritionists, counsellors and physios.' },
+  { id: 'Brand', title: 'Brands and media', body: 'Sponsor events, collaborate on content, or interview the founders.' },
+];
+---
+<Base title="Partner with us" description="Partner with Hervana: workplace menopause programmes, free community talks, clinician referrals and careers, brand and media collaborations in Bengaluru.">
+  <section class="page-hero">
+    <div class="wrap">
+      <span class="eyebrow">Partner with us</span>
+      <h1>Help more women pull up a chair.</h1>
+      <p class="lead">We work with employers, communities, clinicians and brands across Bengaluru to make menopause easier to talk about.</p>
+    </div>
+  </section>
+  <section class="section section--blue">
+    <div class="wrap grid grid--4">
+      {kinds.map((k) => <div class="card"><h3>{k.title}</h3><p>{k.body}</p></div>)}
+    </div>
+  </section>
+  <section class="section">
+    <div class="wrap" style="max-width:40rem">
+      <form class="card" id="partner" novalidate>
+        <h2>Tell us about you</h2>
+        <div class="field"><label for="pt-kind">I'm getting in touch about</label><select id="pt-kind" name="kind">{kinds.map((k) => <option value={k.id}>{k.title}</option>)}<option value="Other">Something else</option></select></div>
+        <div class="field"><label for="pt-name">Your name</label><input id="pt-name" name="name" autocomplete="name" required /></div>
+        <div class="field"><label for="pt-org">Organisation</label><input id="pt-org" name="organisation" autocomplete="organization" /></div>
+        <div class="field"><label for="pt-phone">Mobile</label><input id="pt-phone" name="phone" type="tel" autocomplete="tel" required /></div>
+        <div class="field"><label for="pt-email">Email</label><input id="pt-email" name="email" type="email" autocomplete="email" /></div>
+        <div class="field"><label for="pt-msg">Message</label><textarea id="pt-msg" name="message" rows="4"></textarea></div>
+        <button class="btn btn--primary" type="submit">Send</button>
+        <p class="form-msg" role="status" hidden></p>
+      </form>
+      <p class="hint" style="margin-top:1rem">Or <a href={wa('Hi Hervana, I would like to discuss a partnership.')} rel="noopener" target="_blank">message us on WhatsApp</a>.</p>
+    </div>
+  </section>
+</Base>
+<script>
+  import { save, waLink } from '../scripts/backend';
+  const f = document.getElementById('partner') as HTMLFormElement;
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault(); if (!f.reportValidity()) return;
+    const d = Object.fromEntries(new FormData(f)) as Record<string, string>;
+    const msg = f.querySelector('.form-msg') as HTMLElement; msg.hidden = false; msg.textContent = 'Sending…';
+    const ok = await save('enquiries', d, `Partner enquiry: ${d.kind}`);
+    if (!ok) window.open(waLink(`Hi Hervana, I'm ${d.name}${d.organisation ? ' from ' + d.organisation : ''}. Partnership (${d.kind}): ${d.message}`), '_blank', 'noopener');
+    f.innerHTML = `<h2>Thank you, ${d.name.replace(/[<>&]/g, '')}.</h2><p>${ok ? 'We will be in touch within two working days.' : 'We opened WhatsApp so you can send it directly.'}</p>`;
+  });
+</script>

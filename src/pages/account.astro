@@ -1,0 +1,239 @@
+---
+import Base from '../layouts/Base.astro';
+import { url, wa } from '../scripts/utils';
+import { t } from '../i18n/ui';
+---
+<Base title="My account" description="Sign in to Hervana to book visits, manage appointments and see the events you've signed up for." noindex>
+  <section class="page-hero">
+    <div class="wrap acc-wrap">
+      <span class="eyebrow">My account</span>
+      <h1 id="acc-title">Welcome to Hervana.</h1>
+      <p class="lead" id="acc-lead">Sign in to book visits, keep track of appointments and events, and see answers to your questions.</p>
+    </div>
+  </section>
+
+  <section class="section section--blue acc-section">
+    <div class="wrap acc-wrap">
+      <!-- Accounts not switched on yet -->
+      <div class="card" id="acc-off" hidden>
+        <h2>Accounts are coming soon</h2>
+        <p>Until then you can still book and sign up for events. We'll confirm everything on WhatsApp.</p>
+        <div class="btn-row">
+          <a class="btn btn--primary" href={url('/book')}>{t('book')}</a>
+          <a class="btn btn--ghost" href={url('/events')}>See events</a>
+          <a class="btn btn--wa" href={wa()} rel="noopener" target="_blank">{t('whatsapp')}</a>
+        </div>
+      </div>
+
+      <!-- Signed out -->
+      <div class="card" id="acc-out" hidden>
+        <div class="tabs" role="tablist" aria-label="Sign in or create an account">
+          <button role="tab" id="tab-in" aria-selected="true" aria-controls="pane-in" type="button">Sign in</button>
+          <button role="tab" id="tab-up" aria-selected="false" aria-controls="pane-up" type="button" tabindex="-1">Create account</button>
+        </div>
+
+        <form id="pane-in" role="tabpanel" aria-labelledby="tab-in" novalidate>
+          <div class="field"><label for="in-email">Email</label><input id="in-email" name="email" type="email" autocomplete="email" required /></div>
+          <div class="field"><label for="in-pass">Password</label><input id="in-pass" name="password" type="password" autocomplete="current-password" required minlength="8" /></div>
+          <button class="btn btn--primary" type="submit">Sign in</button>
+          <p class="alt">
+            <button type="button" class="linkish" id="magic">Email me a sign-in link instead</button> ·
+            <button type="button" class="linkish" id="forgot">Forgot password?</button>
+          </p>
+        </form>
+
+        <form id="pane-up" role="tabpanel" aria-labelledby="tab-up" hidden novalidate>
+          <div class="field"><label for="up-name">Your name</label><input id="up-name" name="name" autocomplete="name" required /></div>
+          <div class="field"><label for="up-phone">Mobile (WhatsApp)</label><input id="up-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" pattern="[0-9 +\-]{10,15}" required /></div>
+          <div class="field"><label for="up-email">Email</label><input id="up-email" name="email" type="email" autocomplete="email" required /></div>
+          <div class="field"><label for="up-pass">Choose a password</label><input id="up-pass" name="password" type="password" autocomplete="new-password" required minlength="8" /><p class="hint">At least 8 characters.</p></div>
+          <label class="check field"><input type="checkbox" name="consent" required /><span>I agree to the <a href={url('/terms')}>terms</a> and <a href={url('/privacy')}>privacy policy</a>. {t('privacyLine')}</span></label>
+          <button class="btn btn--primary" type="submit">Create my account</button>
+        </form>
+        <p class="form-msg" id="out-msg" role="status" hidden></p>
+      </div>
+
+      <!-- New password (after reset link) -->
+      <form class="card" id="acc-reset" hidden novalidate>
+        <h2>Set a new password</h2>
+        <div class="field"><label for="new-pass">New password</label><input id="new-pass" type="password" autocomplete="new-password" minlength="8" required /></div>
+        <button class="btn btn--primary" type="submit">Save password</button>
+        <p class="form-msg" role="status" hidden></p>
+      </form>
+
+      <!-- Signed in -->
+      <div id="acc-in" hidden>
+        <div class="btn-row dash-actions">
+          <a class="btn btn--primary" href={url('/book')}>Book a visit</a>
+          <a class="btn btn--ghost" href={url('/events')}>Find an event</a>
+          <a class="btn btn--ghost" href={url('/ask')}>Ask a question</a>
+        </div>
+        <div class="card dash">
+          <h2>My appointments</h2>
+          <ul class="items" id="list-bookings"></ul>
+        </div>
+        <div class="card dash">
+          <h2>My events</h2>
+          <ul class="items" id="list-events"></ul>
+        </div>
+        <div class="card dash">
+          <h2>My questions</h2>
+          <ul class="items" id="list-questions"></ul>
+        </div>
+        <form class="card dash" id="profile" novalidate>
+          <h2>My details</h2>
+          <div class="field"><label for="p-name">Name</label><input id="p-name" name="name" autocomplete="name" /></div>
+          <div class="field"><label for="p-phone">Mobile (WhatsApp)</label><input id="p-phone" name="phone" type="tel" autocomplete="tel" /></div>
+          <p class="hint">Email: <span id="p-email"></span></p>
+          <div class="btn-row">
+            <button class="btn btn--primary" type="submit">Save</button>
+            <button class="btn btn--ghost" type="button" id="signout">Sign out</button>
+          </div>
+          <p class="form-msg" role="status" hidden></p>
+          <p class="hint">To delete your account and data, write to us and we'll do it within 7 days.</p>
+        </form>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { db } from '../scripts/backend';
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const c = db();
+  const params = new URLSearchParams(location.search);
+  const next = params.get('next');
+  const accountUrl = location.origin + base + '/account';
+
+  const say = (el: HTMLElement, text: string) => { el.hidden = false; el.textContent = text; };
+  const esc = (s: unknown) => String(s ?? '').replace(/[&<>"]/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[m]!);
+  const statusLabel: Record<string, string> = { requested: 'Requested, we will confirm on WhatsApp', confirmed: 'Confirmed', paid: 'Confirmed and paid', completed: 'Completed', cancel_requested: 'Cancellation requested', cancelled: 'Cancelled', registered: 'Signed up', attended: 'Attended', new: 'Waiting for an answer', answered: 'Answered, check WhatsApp or email', closed: 'Closed' };
+
+  function showOut() { $('acc-out').hidden = false; $('acc-in').hidden = true; }
+
+  async function showIn() {
+    if (!c) return;
+    const { data: { user } } = await c.auth.getUser();
+    if (!user) return showOut();
+    if (next && next.startsWith('/')) { location.href = base + next; return; }
+    $('acc-out').hidden = true; $('acc-in').hidden = false;
+    const name = user.user_metadata?.name || '';
+    $('acc-title').textContent = name ? `Hello, ${name.split(' ')[0]}.` : 'Hello.';
+    $('acc-lead').textContent = 'Your appointments, events and questions, all in one place.';
+    ($('p-name') as HTMLInputElement).value = name;
+    ($('p-phone') as HTMLInputElement).value = user.user_metadata?.phone || '';
+    $('p-email').textContent = user.email || '';
+
+    const [b, e, q] = await Promise.all([
+      c.from('bookings').select('*').order('created_at', { ascending: false }),
+      c.from('event_registrations').select('*').order('created_at', { ascending: false }),
+      c.from('questions').select('*').order('created_at', { ascending: false }),
+    ]);
+    render('list-bookings', b.data, (r) => `<strong>${esc(r.care)}</strong>, ${esc(r.mode)}<br>${esc(r.preferred_date)} at ${esc(r.preferred_time)}`, 'bookings', 'cancel_requested', ['requested', 'confirmed', 'paid'], `None yet. <a href="${base}/book">Book a visit</a>`);
+    render('list-events', e.data, (r) => `<strong><a href="${base}/events/${esc(r.event_slug)}">${esc(r.event_title)}</a></strong><br>${esc(r.event_start)} · ${esc(r.seats)} seat(s)`, 'event_registrations', 'cancelled', ['registered'], `None yet. <a href="${base}/events">See upcoming events</a>`);
+    render('list-questions', q.data, (r) => `<strong>${esc(r.topic || 'Question')}</strong><br>${esc(r.question).slice(0, 140)}`, null, '', [], `None yet. <a href="${base}/ask">Ask us anything</a>`);
+  }
+
+  function render(id: string, rows: any[] | null, line: (r: any) => string, table: string | null, cancelTo: string, cancellable: string[], empty: string) {
+    const ul = $(id);
+    if (!rows || !rows.length) { ul.innerHTML = `<li class="empty">${empty}</li>`; return; }
+    ul.innerHTML = rows.map((r) => `<li><div>${line(r)}<br><span class="st st--${esc(r.status)}">${esc(statusLabel[r.status] || r.status)}</span></div>${table && cancellable.includes(r.status) ? `<button class="btn btn--ghost btn--sm" data-cancel="${esc(r.id)}">Cancel</button>` : ''}</li>`).join('');
+    ul.querySelectorAll<HTMLButtonElement>('[data-cancel]').forEach((btn) => btn.addEventListener('click', async () => {
+      btn.disabled = true;
+      const { error } = await c!.from(table!).update({ status: cancelTo }).eq('id', btn.dataset.cancel!);
+      if (error) { btn.disabled = false; btn.textContent = 'Try again'; return; }
+      showIn();
+    }));
+  }
+
+  if (!c) {
+    $('acc-off').hidden = false;
+  } else {
+    // Tabs
+    const tabs = [$('tab-in'), $('tab-up')];
+    const panes = [$('pane-in'), $('pane-up')];
+    const select = (i: number) => tabs.forEach((t, j) => { t.setAttribute('aria-selected', String(i === j)); t.tabIndex = i === j ? 0 : -1; panes[j].hidden = i !== j; });
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(i));
+      t.addEventListener('keydown', (ev) => { if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') { const n = (i + 1) % 2; select(n); tabs[n].focus(); } });
+    });
+    if (params.get('mode') === 'signup') select(1);
+    const outMsg = $('out-msg');
+
+    $<HTMLFormElement>('pane-in').addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const f = ev.target as HTMLFormElement; if (!f.reportValidity()) return;
+      const d = new FormData(f);
+      say(outMsg, 'Signing in…');
+      const { error } = await c.auth.signInWithPassword({ email: String(d.get('email')), password: String(d.get('password')) });
+      if (error) return say(outMsg, error.message.includes('confirm') ? 'Please confirm your email first: check your inbox for our link.' : 'That email and password do not match. Try again, or use a sign-in link.');
+      outMsg.hidden = true; showIn();
+    });
+    $('magic').addEventListener('click', async () => {
+      const email = ($('in-email') as HTMLInputElement);
+      if (!email.value || !email.checkValidity()) { email.reportValidity(); return; }
+      const { error } = await c.auth.signInWithOtp({ email: email.value, options: { emailRedirectTo: accountUrl } });
+      say(outMsg, error ? 'Could not send the link. Please try again.' : 'Check your email for a sign-in link.');
+    });
+    $('forgot').addEventListener('click', async () => {
+      const email = ($('in-email') as HTMLInputElement);
+      if (!email.value || !email.checkValidity()) { email.reportValidity(); return; }
+      await c.auth.resetPasswordForEmail(email.value, { redirectTo: accountUrl });
+      say(outMsg, 'If that email has an account, we have sent a link to reset your password.');
+    });
+    $<HTMLFormElement>('pane-up').addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const f = ev.target as HTMLFormElement; if (!f.reportValidity()) return;
+      const d = new FormData(f);
+      say(outMsg, 'Creating your account…');
+      const { data, error } = await c.auth.signUp({
+        email: String(d.get('email')), password: String(d.get('password')),
+        options: { data: { name: d.get('name'), phone: d.get('phone') }, emailRedirectTo: accountUrl },
+      });
+      if (error) return say(outMsg, error.message);
+      if (data.session) { outMsg.hidden = true; showIn(); }
+      else say(outMsg, 'Almost done: we have emailed you a link to confirm your account.');
+    });
+
+    $<HTMLFormElement>('profile').addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const f = ev.target as HTMLFormElement; const d = new FormData(f);
+      const { error } = await c.auth.updateUser({ data: { name: d.get('name'), phone: d.get('phone') } });
+      say(f.querySelector('.form-msg') as HTMLElement, error ? 'Could not save. Please try again.' : 'Saved.');
+    });
+    $('signout').addEventListener('click', async () => { await c.auth.signOut(); location.href = base + '/'; });
+
+    $<HTMLFormElement>('acc-reset').addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      const f = ev.target as HTMLFormElement; if (!f.reportValidity()) return;
+      const { error } = await c.auth.updateUser({ password: ($('new-pass') as HTMLInputElement).value });
+      if (error) return say(f.querySelector('.form-msg') as HTMLElement, error.message);
+      f.hidden = true; showIn();
+    });
+
+    c.auth.onAuthStateChange((event) => {
+      if (event === 'PASSWORD_RECOVERY') { $('acc-out').hidden = true; $('acc-reset').hidden = false; }
+    });
+    c.auth.getSession().then(({ data }) => (data.session ? showIn() : showOut()));
+  }
+</script>
+
+<style>
+  .acc-wrap { max-width: 42rem; }
+  .acc-section { padding-top: 2rem; }
+  .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 0.25rem; background: var(--blue-soft); padding: 0.3rem; border-radius: 999px; margin-bottom: 1.5rem; }
+  .tabs button { min-height: 44px; border: 0; border-radius: 999px; background: transparent; font: 600 1rem var(--font-body); color: var(--ink); cursor: pointer; }
+  .tabs button[aria-selected='true'] { background: var(--white); box-shadow: var(--shadow); }
+  .alt { margin-top: 1rem; font-size: 0.95rem; }
+  .linkish { background: none; border: 0; padding: 0.4rem 0; font: inherit; color: var(--terracotta-dark); text-decoration: underline; cursor: pointer; min-height: 44px; }
+  .dash { margin-bottom: 1rem; }
+  .dash h2 { font-size: 1.4rem; }
+  .dash-actions { margin: 0 0 1.25rem; }
+  .items { list-style: none; padding: 0; margin: 0; }
+  .items :global(li) { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.85rem 0; border-bottom: 1px solid rgba(38, 51, 64, 0.1); }
+  .items :global(li:last-child) { border-bottom: 0; }
+  .items :global(.empty) { color: var(--ink-soft); }
+  .items :global(.st) { font-size: 0.85rem; font-weight: 600; color: var(--leaf); }
+  .items :global(.btn--sm) { min-height: 40px; padding: 0.4rem 0.9rem; font-size: 0.9rem; flex: none; }
+</style>

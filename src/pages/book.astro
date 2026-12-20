@@ -10,7 +10,7 @@ const care = [
   { id: 'reset', name: '12-week Hervana Reset', note: 'Four experts, one plan', fee: programs.find((p) => p.id === 'reset')!.price, pay: site.payments.reset },
 ];
 const slots = ['9:00 am', '10:30 am', '12:00 pm', '4:00 pm', '5:30 pm', '7:00 pm'];
-const cfg = { care, key: site.web3formsKey, whatsapp: site.whatsapp, thanks: url('/thank-you') };
+const cfg = { care, whatsapp: site.whatsapp };
 ---
 <Base title="Book a visit" description="Book a menopause consult at Hervana, Bengaluru or online. Choose your expert and time, tell us how you feel, and pay by UPI or card." waMessage="Hi Hervana, I need help booking a visit.">
   <section class="page-hero">
@@ -27,7 +27,9 @@ const cfg = { care, key: site.web3formsKey, whatsapp: site.whatsapp, thanks: url
         <li data-dot="1" class="is-on">Care</li><li data-dot="2">When</li><li data-dot="3">About you</li><li data-dot="4">Pay</li>
       </ol>
 
-      <form id="book" class="card" action="https://api.web3forms.com/submit" method="POST" novalidate>
+      <form id="book" class="card" action="https://api.web3forms.com/submit" method="POST" novalidate data-cfg={JSON.stringify(cfg)}>
+        <p class="acc-note" data-signed-out hidden>Have an account? <a href={url('/account?next=/book')}>Sign in</a> or <a href={url('/account?mode=signup')}>create one</a> to manage your bookings online. Or just continue as a guest.</p>
+        <p class="acc-note" data-signed-in hidden>Signed in. This booking will appear in <a href={url('/account')}>My account</a>.</p>
         <input type="hidden" name="access_key" value={site.web3formsKey} />
         <input type="hidden" name="subject" value="New Hervana booking request" />
         <input type="hidden" name="redirect" value={new URL(url('/thank-you'), Astro.site).href} />
@@ -101,7 +103,7 @@ const cfg = { care, key: site.web3formsKey, whatsapp: site.whatsapp, thanks: url
         </div>
       </form>
       <div id="paid" class="card" hidden tabindex="-1">
-        <h2>Request sent. One last step.</h2>
+        <h2>Almost done.</h2>
         <p class="lead" id="paid-msg"></p>
         <div class="btn-row">
           <a class="btn btn--primary" id="pay-link" href="#" rel="noopener" target="_blank">Pay securely</a>
@@ -112,9 +114,11 @@ const cfg = { care, key: site.web3formsKey, whatsapp: site.whatsapp, thanks: url
   </section>
 </Base>
 
-<script is:inline define:vars={{ cfg }}>
+<script>
+  import { save, currentUser, db } from '../scripts/backend';
   (function () {
     var form = document.getElementById('book');
+    var cfg = JSON.parse(form.dataset.cfg);
     var steps = Array.from(form.querySelectorAll('.step'));
     var dots = Array.from(document.querySelectorAll('.stepper li'));
     var back = form.querySelector('[data-back]'), next = form.querySelector('[data-next]'), submit = form.querySelector('[data-submit]');
@@ -176,29 +180,44 @@ const cfg = { care, key: site.web3formsKey, whatsapp: site.whatsapp, thanks: url
       var x = data();
       var text = 'Hi Hervana, I would like to book: ' + x.c.name + ' (' + x.mode + ') on ' + fmtDate(x.date) + ' at ' + x.time + '.' + (x.doctor ? ' Doctor: ' + x.doctor + '.' : '') + ' Name: ' + x.name + ', ' + x.phone + '.' + (x.symptoms.length ? ' Symptoms: ' + x.symptoms.join(', ') + '.' : '');
       var waUrl = 'https://wa.me/' + cfg.whatsapp + '?text=' + encodeURIComponent(text);
-      function done() {
+      function done(saved) {
         form.hidden = true;
         var p = document.getElementById('paid');
         var pay = document.getElementById('pay-link');
         document.getElementById('wa-link').href = waUrl;
         if (x.c.pay) {
           pay.href = x.c.pay; pay.textContent = 'Pay ₹' + x.c.fee.toLocaleString('en-IN') + ' by UPI or card';
-          document.getElementById('paid-msg').textContent = 'Pay now to hold your slot. We will confirm on WhatsApp within two working hours.';
+          document.getElementById('paid-msg').textContent = (saved ? 'We have your request. ' : '') + 'Pay now to hold your slot. We will confirm on WhatsApp within two working hours.';
         } else {
           pay.hidden = true;
-          document.getElementById('paid-msg').textContent = 'Tap below to send your request on WhatsApp. We will confirm your slot and share a UPI payment link.';
+          document.getElementById('paid-msg').textContent = saved
+            ? 'We have your request and will confirm your slot on WhatsApp within two working hours, with a UPI link to pay.'
+            : 'Tap below to send your request on WhatsApp. We will confirm your slot and share a UPI payment link.';
         }
         p.hidden = false; p.focus();
       }
-      if (!cfg.key) { done(); return; }
       msg.hidden = false; msg.textContent = 'Sending…';
-      fetch('https://api.web3forms.com/submit', { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } })
-        .then(function (r) { return r.json(); })
-        .then(function (j) { if (!j.success) throw new Error(); msg.hidden = true; done(); })
-        .catch(function () { msg.textContent = 'Sorry, that did not go through. Please try again, or book on WhatsApp.'; });
+      var rec = { care: x.c.name, mode: x.mode, preferred_date: x.date, preferred_time: x.time, doctor: x.doctor || null, name: x.name, phone: x.phone, age: x.age ? Number(x.age) : null, symptoms: x.symptoms, notes: x.notes || null, fee: x.c.fee };
+      save('bookings', rec, 'New Hervana booking request: ' + x.c.name).then(function (ok) {
+        msg.hidden = true;
+        done(ok);
+      });
     });
 
     show(0, true);
+
+    // Accounts: prefill and show the right note
+    if (db()) {
+      currentUser().then(function (u) {
+        var note = form.querySelector(u ? '[data-signed-in]' : '[data-signed-out]');
+        if (note) note.hidden = false;
+        if (!u) return;
+        var m = u.user_metadata || {};
+        var n = document.getElementById('b-name'), ph = document.getElementById('b-phone');
+        if (!n.value) n.value = m.name || '';
+        if (!ph.value) ph.value = m.phone || '';
+      });
+    }
   })();
 </script>
 
@@ -241,6 +260,7 @@ const cfg = { care, key: site.web3formsKey, whatsapp: site.whatsapp, thanks: url
   .fee { display: flex; justify-content: space-between; align-items: baseline; font-size: 1.2rem; border-top: 2px solid var(--blue); padding-top: 1rem; }
   .fee strong { font-family: var(--font-head); font-size: 2rem; }
   .upi { font-weight: 600; color: var(--leaf); font-size: 0.95rem; }
+  .acc-note { background: var(--blue-soft); padding: 0.75rem 1rem; border-radius: 10px; font-size: 0.95rem; }
   .nav-row { display: flex; justify-content: space-between; gap: 0.75rem; margin-top: 1.5rem; flex-wrap: wrap; }
   .nav-row [data-next], .nav-row [data-submit] { margin-left: auto; }
   #paid:focus { outline: none; }

@@ -1,0 +1,33 @@
+---
+import type { HvEvent } from '../data/events';
+import { fmtEvent, endDate } from '../data/events';
+import { url, rupees } from '../scripts/utils';
+interface Props { e: HvEvent; compact?: boolean }
+const { e, compact = false } = Astro.props;
+const f = fmtEvent(e);
+---
+<article class={`ev ${compact ? 'ev--compact' : 'card'}`} data-event data-end={endDate(e).toISOString()}>
+  <div class="ev__date" aria-hidden="true"><span class="ev__day">{f.day}</span><span class="ev__mon">{f.mon}</span></div>
+  <div class="ev__body">
+    <p class="ev__meta">{e.type} · {f.time}{e.online ? ' · Online too' : ''} · {e.price ? rupees(e.price) : 'Free'}</p>
+    <h3 class="ev__title"><a href={url(`/events/${e.slug}`)}>{e.title}</a></h3>
+    {!compact && <p class="ev__sum">{e.summary}</p>}
+    <p class="ev__where"><span class="visually-hidden">{f.long}, </span>{e.venue}</p>
+  </div>
+</article>
+<style>
+  .ev { display: grid; grid-template-columns: auto 1fr; gap: 1rem; align-items: start; position: relative; }
+  .ev--compact { padding: 0.9rem 0; border-bottom: 1px solid rgba(38,51,64,0.12); }
+  .ev--compact:last-child { border-bottom: 0; }
+  .ev__date { display: grid; place-items: center; width: 4rem; height: 4rem; border-radius: 14px; background: var(--terracotta); color: var(--white); line-height: 1; }
+  .ev--compact .ev__date { width: 3.4rem; height: 3.4rem; }
+  .ev__day { font-family: var(--font-head); font-size: 1.6rem; font-weight: 600; }
+  .ev__mon { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; }
+  .ev__meta { font-size: 0.85rem; font-weight: 600; color: var(--leaf); margin: 0 0 0.2rem; }
+  .ev__title { font-size: 1.15rem; margin: 0 0 0.3rem; }
+  .ev__title a { color: var(--ink); text-decoration: none; }
+  .ev__title a::after { content: ''; position: absolute; inset: 0; }
+  .ev__title a:hover { text-decoration: underline; }
+  .ev__sum { margin: 0 0 0.3rem; }
+  .ev__where { margin: 0; font-size: 0.92rem; color: var(--ink-soft); }
+</style>
