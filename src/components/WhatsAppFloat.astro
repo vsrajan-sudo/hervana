@@ -13,9 +13,9 @@ const { message } = Astro.props;
   <a class="btn btn--primary" href={url('/book')}>{t('book')}</a>
 </div>
 <style>
-  .wa-float { position: fixed; right: 1rem; bottom: 5.25rem; z-index: 60; display: none; align-items: center; gap: 0.5rem; background: var(--wa); color: #073b2f; border-radius: 999px; padding: 0.7rem 1.1rem 0.7rem 0.8rem; box-shadow: 0 8px 24px rgba(0,0,0,0.2); text-decoration: none; font-weight: 700; }
-  .wa-float:hover { color: #073b2f; transform: translateY(-2px); }
-  .mbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; display: grid; grid-template-columns: 1fr 1.4fr; gap: 0.5rem; padding: 0.6rem 0.75rem calc(0.6rem + env(safe-area-inset-bottom)); background: var(--cream); border-top: 1px solid rgba(38,51,64,0.12); }
+  .wa-float { position: fixed; right: 1rem; bottom: 5.25rem; z-index: 60; display: none; align-items: center; gap: 0.5rem; background: var(--wa); color: #fff; border-radius: 999px; padding: 0.7rem 1.1rem 0.7rem 0.8rem; box-shadow: 0 8px 24px rgba(0,0,0,0.2); text-decoration: none; font-weight: 700; }
+  .wa-float:hover { color: #fff; transform: translateY(-2px); }
+  .mbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; display: grid; grid-template-columns: 1fr 1.4fr; gap: 0.5rem; padding: 0.6rem 0.75rem calc(0.6rem + env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid rgba(42,26,51,0.12); }
   .mbar .btn { width: 100%; }
   @media (min-width: 960px) { .wa-float { display: inline-flex; bottom: 1.5rem; } .mbar { display: none; } }
 </style>

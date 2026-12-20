@@ -18,14 +18,14 @@ const schema = upcoming.map((e) => ({
   <section class="page-hero">
     <div class="wrap">
       <span class="eyebrow">Events</span>
-      <h1>Come as you are. Leave a little lighter.</h1>
+      <h1>Come as you are. <em>Leave a little lighter.</em></h1>
       <p class="lead">Circles, talks, walks and open classes in Bengaluru and online. Most are free. Sign up in a minute.</p>
       <div class="btn-row">
         <a class="btn btn--wa" href={wa('Hi Hervana, please send me new events on WhatsApp.')} rel="noopener" target="_blank">Get new events on WhatsApp</a>
       </div>
     </div>
   </section>
-  <section class="section section--blue">
+  <section class="section section--lilac">
     <div class="wrap">
       <div class="grid ev-grid" data-events-list>
         {upcoming.map((e) => <EventCard e={e} />)}

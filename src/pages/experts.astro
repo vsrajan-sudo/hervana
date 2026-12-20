@@ -14,11 +14,11 @@ const schema = doctors.map((d) => ({
   <section class="page-hero">
     <div class="wrap">
       <span class="eyebrow">Our experts</span>
-      <h1>Doctors who listen.</h1>
+      <h1>Doctors who <em>listen.</em></h1>
       <p class="lead">Every Hervana expert is qualified, registered and trained in midlife women's health. First visits are 45 minutes, so there is time for your questions.</p>
     </div>
   </section>
-  <section class="section section--blue">
+  <section class="section section--lilac">
     <div class="wrap grid grid--3">
       {doctors.map((d) => (
         <article class="card doc">
@@ -41,7 +41,7 @@ const schema = doctors.map((d) => ({
 </Base>
 <style>
   .doc__name { font-size: 1.4rem; margin: 1.25rem 0 0.2rem; }
-  .doc__role { color: var(--leaf); font-weight: 600; margin-bottom: 0.75rem; }
+  .doc__role { color: var(--violet); font-weight: 600; margin-bottom: 0.75rem; }
   .doc__meta { list-style: none; padding: 0; margin: 0 0 1.25rem; font-size: 0.98rem; color: var(--ink-soft); }
   .doc__meta li { margin-bottom: 0.25rem; }
 </style>

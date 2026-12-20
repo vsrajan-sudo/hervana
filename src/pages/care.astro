@@ -21,14 +21,14 @@ const serviceSchema = services.map((s) => ({
   <section class="page-hero">
     <div class="wrap">
       <span class="eyebrow">Care & programs</span>
-      <h1>One roof. Four experts. One plan.</h1>
+      <h1>One roof. Four experts. <em>One plan.</em></h1>
       <p class="lead">Hot flushes, sleep, mood and joints are connected. So our doctors, nutritionists, counsellors and physios work together, around you.</p>
       <div class="btn-row"><a class="btn btn--primary" href={url('/book')}>Book a visit</a><a class="btn btn--ghost" href="#programs">See programs and prices</a></div>
     </div>
   </section>
 
   {services.map((s, i) => (
-    <section class={`section ${i % 2 === 0 ? 'section--blue' : ''}`} id={s.id}>
+    <section class={`section ${i % 2 === 0 ? 'section--lilac' : ''}`} id={s.id}>
       <div class={`wrap split ${i % 2 ? 'split--rev' : ''}`}>
         <div>
           <span class="eyebrow">{s.short}</span>

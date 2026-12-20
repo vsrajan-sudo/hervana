@@ -27,7 +27,7 @@ const pavithra = founders[0];
     <div class="wrap hero__grid">
       <div class="hero__copy">
         <span class="eyebrow">Women-only menopause care · Bengaluru + online</span>
-        <h1>It's not “just age”. Let's talk about it.</h1>
+        <h1>It's not “just age”. <em>Let's talk about it.</em></h1>
         <p class="lead">Hervana is a women-only menopause care centre in Bengaluru, with doctors, nutritionists, counsellors and a strength gym under one roof. Online across India.</p>
         <div class="btn-row">
           <a class="btn btn--primary" href="#check">{t('symptomCheck')}</a>
@@ -57,7 +57,7 @@ const pavithra = founders[0];
   </section>
 
   <!-- 4. Manifesto -->
-  <section class="section section--blue manifesto">
+  <section class="section section--lilac manifesto">
     <div class="wrap">
       <span class="eyebrow">It's not just you</span>
       <p class="manifesto__big">Nobody warned us about menopause. Our mothers called it “it”. Our doctors said it's normal. Dinner was still on the table.</p>
@@ -131,7 +131,7 @@ const pavithra = founders[0];
   </section>
 
   <!-- 9. Founder note -->
-  <section class="section section--blue">
+  <section class="section section--lilac">
     <div class="wrap split">
       <Img src={pavithra.image} alt="Pavithra, founder of Hervana" ph="B&W portrait of Pavithra, founder" shape="portrait" />
       <div>
@@ -196,7 +196,7 @@ const pavithra = founders[0];
 </Base>
 
 <style>
-  .hero { padding-block: clamp(2rem, 6vw, 4.5rem); }
+  .hero { padding-block: clamp(2rem, 6vw, 4.5rem); background: radial-gradient(ellipse at 0% 0%, #f9e4df 0%, transparent 55%), radial-gradient(ellipse at 100% 30%, #ece3f8 0%, transparent 55%); }
   .hero__grid { display: grid; gap: 2rem; align-items: center; }
   @media (min-width: 900px) { .hero__grid { grid-template-columns: 1.15fr 0.85fr; gap: 3.5rem; } }
   .hero h1 { max-width: 14ch; }
@@ -208,17 +208,17 @@ const pavithra = founders[0];
   .band { position: relative; margin: 0; }
   .band img { width: 100%; height: auto; max-height: 640px; object-fit: cover; }
   .mini-events { margin: 1rem 0 0.5rem; }
-  .trust { list-style: none; padding: 0; margin: 1.75rem 0 0; display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; font-size: 0.95rem; font-weight: 600; color: var(--leaf); }
-  .trust li::before { content: '●'; margin-right: 0.45rem; font-size: 0.6rem; vertical-align: middle; color: var(--terracotta); }
-  .manifesto__big { font-family: var(--font-head); font-size: clamp(1.6rem, 5vw, 2.6rem); line-height: 1.25; max-width: 26ch; margin-bottom: 0.4em; }
-  .manifesto__em { color: var(--terracotta-dark); font-style: italic; margin-bottom: 1.5rem; }
-  .manifesto__sign { display: flex; align-items: center; gap: 0.75rem; font-family: var(--font-head); font-size: 1.5rem; margin: 1.5rem 0 0; color: var(--leaf); }
+  .trust { list-style: none; padding: 0; margin: 1.75rem 0 0; display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; font-size: 0.95rem; font-weight: 600; color: var(--violet); }
+  .trust li::before { content: '●'; margin-right: 0.45rem; font-size: 0.6rem; vertical-align: middle; color: var(--berry); }
+  .manifesto__big { font-family: var(--font-head); letter-spacing: -0.02em; font-size: clamp(1.6rem, 5vw, 2.6rem); line-height: 1.25; max-width: 26ch; margin-bottom: 0.4em; }
+  .manifesto__em { color: var(--berry); font-family: var(--font-accent); font-style: italic; font-weight: 400; font-size: clamp(2.2rem, 7vw, 3.6rem); margin-bottom: 1.5rem; }
+  .manifesto__sign { display: flex; align-items: center; gap: 0.75rem; font-family: var(--font-accent); font-style: italic; font-size: 1.9rem; margin: 1.5rem 0 0; color: var(--violet); }
   .experts { margin-top: 2rem; }
   .expert { text-decoration: none; color: var(--ink); transition: transform 0.15s; display: block; }
   .expert:hover { transform: translateY(-3px); color: var(--ink); }
-  .expert__short { color: var(--leaf); font-weight: 600; }
-  .expert__from { font-weight: 600; color: var(--terracotta-dark); margin-top: 1rem; }
-  .signature { font-family: var(--font-head); font-style: italic; font-size: 2.2rem; color: var(--terracotta); margin: 0.5rem 0 0; transform: rotate(-3deg); width: fit-content; }
+  .expert__short { color: var(--violet); font-weight: 600; }
+  .expert__from { font-weight: 600; color: var(--berry-dark); margin-top: 1rem; }
+  .signature { font-family: var(--font-accent); font-style: italic; font-size: 2.2rem; color: var(--berry); margin: 0.5rem 0 0; transform: rotate(-3deg); width: fit-content; }
   .video-slot { margin-top: 2.5rem; max-width: 48rem; margin-inline: auto; }
   .prose-wide { max-width: 48rem; }
 </style>

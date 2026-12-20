@@ -34,7 +34,7 @@ Built with [Astro](https://astro.build) as a static site: fast on 4G, mobile-fir
 - UPI-ready payment through Razorpay or Cashfree payment links (UPI, GPay, PhonePe, cards).
 - Lead capture forms via Web3Forms (free). Until a key is added, every form falls back to WhatsApp, so no lead is lost.
 - Festival and seasonal banners that switch on and off by date automatically.
-- Ready for Kannada and Hindi: interface text lives in `src/i18n/ui.ts`, fonts support Indic scripts, the language switcher shows "soon".
+- Ready for Kannada and Hindi: interface text lives in `src/i18n/ui.ts`, fonts fall back to Noto for Indic scripts, the language switcher shows "soon".
 - SEO: titles, descriptions, canonical links, Open Graph and Twitter cards, `MedicalClinic`, `Physician`, `FAQPage`, `MedicalWebPage` and breadcrumb schema, `sitemap-index.xml`, `robots.txt`.
 
 ---

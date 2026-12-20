@@ -10,7 +10,7 @@ import { url, wa } from '../scripts/utils';
   <section class="page-hero">
     <div class="wrap">
       <span class="eyebrow">Our story</span>
-      <h1>Women deserve more than “it's normal”.</h1>
+      <h1>Women deserve more than <em>“it's normal”.</em></h1>
       <p class="lead">Nobody warned us about menopause. Our mothers called it “it”. Our doctors said it's normal. Dinner was still on the table. Nobody asked.</p>
       <p class="lead">So we're making Hervana, a women-only place in Bengaluru to finally talk about it. The hot flushes, the sleepless nights, all of it. There will be doctors who listen, a gym where nobody's watching, and women who've been there.</p>
       <p class="sign"><Chair size={36} /> Pull up a chair. Let's share, heal and enjoy.</p>
@@ -18,7 +18,7 @@ import { url, wa } from '../scripts/utils';
   </section>
 
   {founders.map((f, i) => (
-    <section class={`section ${i % 2 === 0 ? 'section--blue' : ''}`}>
+    <section class={`section ${i % 2 === 0 ? 'section--lilac' : ''}`}>
       <div class={`wrap split ${i % 2 ? 'split--rev' : ''}`}>
         <Img src={f.image} alt={`${f.name}, ${f.role} of Hervana`} ph={`B&W portrait of ${f.name}`} shape="portrait" />
         <div>
@@ -47,6 +47,6 @@ import { url, wa } from '../scripts/utils';
   <CtaBand />
 </Base>
 <style>
-  .sign { display: flex; align-items: center; gap: 0.75rem; font-family: var(--font-head); font-size: 1.4rem; color: var(--leaf); }
+  .sign { display: flex; align-items: center; gap: 0.75rem; font-family: var(--font-head); font-size: 1.4rem; color: var(--violet); }
   .beliefs { text-align: left; margin-top: 2rem; }
 </style>
