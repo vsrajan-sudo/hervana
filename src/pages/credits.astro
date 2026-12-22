@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+import { photos, photoPage, type PhotoKey } from '../data/photos';
+const keys = Object.keys(photos) as PhotoKey[];
+---
+<Base title="Photo credits" description="Photos used on the Hervana website and where they come from.">
+  <section class="section">
+    <div class="wrap prose">
+      <h1>Photo credits</h1>
+      <p>Most photos on this site come from <a href="https://unsplash.com" rel="noopener">Unsplash</a>, under the free <a href="https://unsplash.com/license" rel="noopener">Unsplash licence</a>. Thank you to the photographers. Follow a link to see each photo and who took it.</p>
+      <table class="credits">
+        <thead><tr><th>Where</th><th>Photo</th></tr></thead>
+        <tbody>
+          {keys.map((k) => (
+            <tr><td>{photos[k].what}</td><td><a href={photoPage(k)} rel="noopener">{photos[k].alt}</a></td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</Base>

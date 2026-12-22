@@ -1,11 +1,17 @@
 ---
-// Shows a real photo when `src` is set, otherwise a clearly marked placeholder box.
-interface Props { src?: string; alt: string; ph: string; shape?: 'portrait' | 'wide' | 'round' | ''; eager?: boolean; class?: string }
+// Shows a photo. Pass `src` + `alt`, or `photo` (a key from src/data/photos.ts).
+// With neither, it shows a clearly marked placeholder box.
+interface Props { src?: string; alt?: string; photo?: import('../data/photos').PhotoKey; ph?: string; shape?: 'portrait' | 'wide' | 'round' | ''; eager?: boolean; class?: string }
 import { url } from '../scripts/utils';
-const { src, alt, ph, shape = '', eager = false, class: cls = '' } = Astro.props;
+import { photoSrc, photoAlt } from '../data/photos';
+const { photo, ph = '', shape = '', eager = false, class: cls = '' } = Astro.props;
+const src = Astro.props.src || (photo ? photoSrc(photo) : '');
+const alt = Astro.props.alt || (photo ? photoAlt(photo) : '');
+const srcset = !Astro.props.src && photo ? `${photoSrc(photo, 600)} 600w, ${photoSrc(photo, 1200)} 1200w` : undefined;
+const framed = src.startsWith('https:');
 ---
 {src ? (
-  <img class={`photo ${cls}`} src={url(src)} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" />
+  <img class={`photo ${framed ? 'photo--' + (shape || 'std') : ''} ${cls}`} src={url(src)} srcset={srcset} sizes={srcset ? '(min-width: 900px) 50vw, 100vw' : undefined} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" />
 ) : (
   <div class={`ph ${shape ? 'ph--' + shape : ''} ${cls}`} role="img" aria-label={alt}>
     <span>PLACEHOLDER: {ph}</span>

@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import Img from '../components/Img.astro';
 import CtaBand from '../components/CtaBand.astro';
 import { doctors } from '../data/site';
+import { doctorPhoto } from '../data/photos';
 import { url } from '../scripts/utils';
 const schema = doctors.map((d) => ({
   '@context': 'https://schema.org', '@type': d.name.startsWith('Dr') ? 'Physician' : 'Person', name: d.name,
@@ -20,9 +21,9 @@ const schema = doctors.map((d) => ({
   </section>
   <section class="section section--line">
     <div class="wrap grid grid--3">
-      {doctors.map((d) => (
+      {doctors.map((d, i) => (
         <article class="card doc">
-          <Img src={d.image} alt={`${d.name}, ${d.role}`} ph={`photo of ${d.name}`} shape="portrait" />
+          {d.image ? <Img src={d.image} alt={`${d.name}, ${d.role}`} shape="portrait" /> : <Img photo={doctorPhoto[i % doctorPhoto.length]} shape="wide" />}
           <h2 class="doc__name">{d.name}</h2>
           <p class="doc__role">{d.role}</p>
           <ul class="doc__meta">

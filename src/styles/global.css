@@ -161,3 +161,10 @@ details p { margin: 0.75rem 0 0; color: var(--ink-soft); }
 .notice { background: var(--band-light); border-left: 4px solid var(--slate); padding: 1rem 1.25rem; font-size: 1rem; }
 .prose { max-width: 42rem; }
 .prose h2 { font-size: 1.6rem; margin-top: 2rem; }
+.photo--std { aspect-ratio: 4 / 3; }
+.photo--portrait { aspect-ratio: 4 / 5; }
+.photo--wide { aspect-ratio: 16 / 9; }
+.soon { position: relative; margin: 0; }
+.soon figcaption { position: absolute; left: 1rem; bottom: 1rem; background: var(--cream); color: var(--slate-dark, #4a525c); font-weight: 700; padding: 0.45rem 0.9rem; font-size: 0.95rem; }
+.credits td, .credits th { padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.credits { border-collapse: collapse; width: 100%; }

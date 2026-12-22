@@ -5,6 +5,7 @@ import Programs from '../components/Programs.astro';
 import LeadForm from '../components/LeadForm.astro';
 import CtaBand from '../components/CtaBand.astro';
 import { services, site } from '../data/site';
+import { servicePhoto } from '../data/photos';
 import { url, wa, rupees } from '../scripts/utils';
 const details: Record<string, string[]> = {
   obgyn: ['45-minute first visit, so there is time to listen', 'Hormone testing where useful, explained in plain words', 'HRT and non-hormonal options, honestly compared', 'Bone, heart and breast health checks'],
@@ -38,7 +39,7 @@ const serviceSchema = services.map((s) => ({
           <p><strong>From {rupees(s.from)}</strong> · centre or online</p>
           <a class="btn btn--primary" href={url(`/book?care=${s.id}`)}>Book {s.name.toLowerCase() === 'ob gyn' ? 'an OB GYN' : 'a ' + s.name.toLowerCase()}</a>
         </div>
-        <Img alt={`${s.name} consultation at Hervana`} ph={`${s.name} with a client, warm natural light`} />
+        <Img photo={servicePhoto[s.id]} />
       </div>
     </section>
   ))}

@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import EventCard from '../../components/EventCard.astro';
 import Img from '../../components/Img.astro';
+import { eventPhoto } from '../../data/photos';
 import { events, upcoming, fmtEvent, startDate, endDate, type HvEvent } from '../../data/events';
 import { url, rupees } from '../../scripts/utils';
 import { t } from '../../i18n/ui';
@@ -47,7 +48,7 @@ const cfg = { slug: e.slug, title: e.title, when: `${f.long}, ${f.time}`, price:
           <a class="btn btn--wa" href={share} rel="noopener" target="_blank">Share on WhatsApp</a>
         </div>
       </div>
-      <Img src={e.image} alt={e.title} ph={`event photo: ${e.type.toLowerCase()}`} />
+      {e.image ? <Img src={e.image} alt={e.title} /> : <Img photo={eventPhoto[e.type]} />}
     </div>
   </section>
 
