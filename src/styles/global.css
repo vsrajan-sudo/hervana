@@ -1,3 +1,11 @@
+/* PT Sans Narrow draws U+20B9 like a rouble sign, so take the rupee sign alone from Source Sans 3. */
+@font-face {
+  font-family: 'Hv Rupee';
+  src: url('../../node_modules/@fontsource-variable/source-sans-3/files/source-sans-3-latin-ext-wght-normal.woff2') format('woff2-variations');
+  font-weight: 200 900;
+  font-display: swap;
+  unicode-range: U+20B9;
+}
 /* Hervana — global styles. Mobile first; larger screens add layout. */
 
 :root {
@@ -20,7 +28,7 @@
 
   /* Draft uses Myriad Pro (body) and Myriad Pro Condensed (headings).
      Free look-alikes: Source Sans 3 and PT Sans Narrow. */
-  --font-head: 'PT Sans Narrow', 'Arial Narrow', 'Source Sans 3 Variable', sans-serif;
+  --font-head: 'Hv Rupee', 'PT Sans Narrow', 'Arial Narrow', 'Source Sans 3 Variable', sans-serif;
   --font-body: 'Source Sans 3 Variable', 'Myriad Pro', system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Noto Sans Kannada', 'Noto Sans Devanagari', sans-serif;
 
   --radius: 6px;
