@@ -18,7 +18,7 @@ import { url, wa } from '../scripts/utils';
   </section>
 
   {founders.map((f, i) => (
-    <section class={`section ${i % 2 === 0 ? 'section--lilac' : ''}`}>
+    <section class={`section ${i % 2 === 0 ? 'section--line' : ''}`}>
       <div class={`wrap split ${i % 2 ? 'split--rev' : ''}`}>
         <Img src={f.image} alt={`${f.name}, ${f.role} of Hervana`} ph={`B&W portrait of ${f.name}`} shape="portrait" />
         <div>
@@ -47,6 +47,6 @@ import { url, wa } from '../scripts/utils';
   <CtaBand />
 </Base>
 <style>
-  .sign { display: flex; align-items: center; gap: 0.75rem; font-family: var(--font-head); font-size: 1.4rem; color: var(--violet); }
+  .sign { display: flex; align-items: center; gap: 0.75rem; font-family: var(--font-head); font-size: 1.4rem; color: var(--ink-soft); }
   .beliefs { text-align: left; margin-top: 2rem; }
 </style>

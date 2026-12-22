@@ -1,7 +1,6 @@
 ---
-import '@fontsource-variable/bricolage-grotesque';
-import '@fontsource-variable/plus-jakarta-sans';
-import '@fontsource/instrument-serif/400-italic.css';
+import '@fontsource-variable/source-sans-3';
+import '@fontsource/pt-sans-narrow/700.css';
 import '../styles/global.css';
 import { site } from '../data/site';
 import { url } from '../scripts/utils';
@@ -71,7 +70,7 @@ const schemas = [clinic, ...(schema ? (Array.isArray(schema) ? schema : [schema]
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     {noindex && <meta name="robots" content="noindex" />}
-    <meta name="theme-color" content="#fff8f5" />
+    <meta name="theme-color" content="#c1d3dd" />
     <link rel="icon" href={url('/favicon.svg')} type="image/svg+xml" />
     <link rel="sitemap" href={url('/sitemap-index.xml')} />
 

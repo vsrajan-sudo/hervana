@@ -28,7 +28,7 @@ const serviceSchema = services.map((s) => ({
   </section>
 
   {services.map((s, i) => (
-    <section class={`section ${i % 2 === 0 ? 'section--lilac' : ''}`} id={s.id}>
+    <section class={`section ${i % 2 === 0 ? 'section--line' : ''}`} id={s.id}>
       <div class={`wrap split ${i % 2 ? 'split--rev' : ''}`}>
         <div>
           <span class="eyebrow">{s.short}</span>
